@@ -12,6 +12,8 @@ class NotificationType(enum.StrEnum):
     CROP_UPDATE_POSTED = "CROP_UPDATE_POSTED"
     CROP_READY = "CROP_READY"
     GROW_OFFER_CANCELLED = "GROW_OFFER_CANCELLED"
+    # Sent to customers whose crop request a new grow offer answers.
+    GROW_OFFER_AVAILABLE = "GROW_OFFER_AVAILABLE"
 
 
 class Notification(Base):

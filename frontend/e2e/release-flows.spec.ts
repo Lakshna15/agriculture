@@ -155,8 +155,22 @@ test('a farmer and a customer complete every step of their flows', async ({ brow
     await expect(farmer.getByText(`Your grow offer for ${MISSING_CROP} is open for commitments.`)).toBeVisible()
   })
 
+  await test.step('Customer: is told the farmer answered the request', async () => {
+    // Reloading reads the unread count again, as navigating would.
+    await customer.reload()
+    await customer
+      .getByRole('navigation', { name: 'Account' })
+      .getByRole('link', { name: 'Notifications, 1 unread' })
+      .click()
+    const offerAvailable = customer.getByRole('listitem').filter({
+      hasText: `${FARM_NAME} is offering to grow ${MISSING_CROP}, which you asked for.`,
+    })
+    await expect(offerAvailable).toContainText('New')
+    await offerAvailable.getByRole('link', { name: 'Browse grow offers' }).click()
+    await expect(customer).toHaveURL(/\/customer\/grow-offers$/)
+  })
+
   await test.step('Customer: join the grow offer, which confirms it', async () => {
-    await openTab(customer, 'Customer', 'Grow offers')
     await fillLocation(customer)
     await customer.getByRole('button', { name: 'Search', exact: true }).click()
 
@@ -170,7 +184,8 @@ test('a farmer and a customer complete every step of their flows', async ({ brow
 
   await test.step('Customer: receive the confirmation notification', async () => {
     await customer.goto('/notifications')
-    await expect(customer.getByRole('link', { name: 'Notifications, 1 unread' })).toBeVisible()
+    // The offer-available notification is still unread, plus the confirmation.
+    await expect(customer.getByRole('link', { name: 'Notifications, 2 unread' })).toBeVisible()
     await expect(
       customer.getByText(`${MISSING_CROP} at ${FARM_NAME} is confirmed. Enough customers committed, so the farm will grow it.`),
     ).toBeVisible()
@@ -192,7 +207,7 @@ test('a farmer and a customer complete every step of their flows', async ({ brow
 
   await test.step('Customer: receive the update notification and view the crop journey', async () => {
     await customer.reload()
-    await expect(customer.getByRole('link', { name: 'Notifications, 2 unread' })).toBeVisible()
+    await expect(customer.getByRole('link', { name: 'Notifications, 3 unread' })).toBeVisible()
     await expect(
       customer.getByText(`${FARM_NAME} posted an update: your ${MISSING_CROP} has been planted.`),
     ).toBeVisible()

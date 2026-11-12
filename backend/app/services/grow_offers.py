@@ -20,11 +20,14 @@ from app.schemas.grow_offer import (
 )
 from app.services.application_events import record_event
 from app.services.clock import marketplace_today
+from app.services.crop_requests import customers_waiting_for_crop
 from app.services.geo import geography_point, meters_to_miles, miles_to_meters
 from app.services.notifications import (
     cancelled_message,
     confirmed_message,
     notify_committed_customers,
+    notify_customers,
+    offer_available_message,
 )
 
 # Offers a customer can still join.
@@ -114,6 +117,15 @@ def create_grow_offer(db: Session, farm: Farm, details: GrowOfferCreate) -> Grow
     offer = GrowOffer(farm_id=farm.id, status=GrowOfferStatus.OPEN, **details.model_dump())
     db.add(offer)
     db.flush()
+    # The customers whose requests make up this farm's demand for the crop hear
+    # about the offer in the same transaction that creates it. Who they are
+    # stays on the server: nothing about them is returned to the farmer.
+    notify_customers(
+        db,
+        customers_waiting_for_crop(db, farm, offer.crop_name),
+        NotificationType.GROW_OFFER_AVAILABLE,
+        offer_available_message(offer),
+    )
     record_event(
         db,
         ApplicationEventType.GROW_OFFER_CREATED,

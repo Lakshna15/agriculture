@@ -1,5 +1,5 @@
 from psycopg.errors import UniqueViolation
-from sqlalchemy import ColumnElement, case, distinct, func, select
+from sqlalchemy import ColumnElement, Select, case, distinct, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -139,13 +139,48 @@ def cancel_crop_request(db: Session, customer: User, request_id: int) -> CropReq
     return _to_read(request, covered_by_commitment=False)
 
 
-def summarize_demand_near_farm(db: Session, farm: Farm) -> list[CropDemand]:
-    """Add up open crop requests whose travel radius reaches the farm.
+def _restrict_to_unmet_demand_near(statement: Select, farm: Farm) -> Select:
+    """Limit a query on crop requests to the local demand around a farm.
 
-    A request counts when the farm lies within the distance its customer is
-    willing to travel. PostGIS makes that comparison, using the request's
-    rounded location, and only the totals leave the database: no row here
-    describes an individual request or customer.
+    A request counts when it is open, no grow offer the customer joined already
+    meets it, and the farm lies within the distance its customer is willing to
+    travel. PostGIS makes that comparison using the request's rounded
+    location. This is the one definition of local demand: the totals farmers
+    see and the customers told about a new grow offer both come from it.
+    """
+    return (
+        statement.join(Farm, Farm.id == farm.id)
+        .where(CropRequest.status == CropRequestStatus.OPEN)
+        .where(
+            func.ST_DWithin(
+                CropRequest.approximate_location,
+                Farm.location,
+                CropRequest.radius_miles * METERS_PER_MILE,
+            )
+        )
+        .where(~_is_covered_by_commitment())
+    )
+
+
+def customers_waiting_for_crop(db: Session, farm: Farm, crop_name: str) -> list[int]:
+    """The customers counted in a farm's local demand for one crop.
+
+    Used only on the server, to address notifications; the ids never reach
+    the farmer.
+    """
+    statement = (
+        _restrict_to_unmet_demand_near(select(CropRequest.customer_id), farm)
+        .where(CropRequest.crop_name == crop_name)
+        .distinct()
+    )
+    return list(db.scalars(statement))
+
+
+def summarize_demand_near_farm(db: Session, farm: Farm) -> list[CropDemand]:
+    """Add up the local demand around a farm, per crop and unit.
+
+    Only the totals leave the database: no row here describes an individual
+    request or customer.
     """
     weekly_share = case(
         (CropRequest.frequency == RequestFrequency.WEEKLY, 1.0),
@@ -158,23 +193,16 @@ def summarize_demand_near_farm(db: Session, farm: Farm) -> list[CropDemand]:
     customers_interested = func.count(distinct(CropRequest.customer_id))
 
     statement = (
-        select(
-            CropRequest.crop_name,
-            CropRequest.unit,
-            customers_interested,
-            func.sum(CropRequest.quantity * weekly_share),
-            func.sum(one_time_quantity),
+        _restrict_to_unmet_demand_near(
+            select(
+                CropRequest.crop_name,
+                CropRequest.unit,
+                customers_interested,
+                func.sum(CropRequest.quantity * weekly_share),
+                func.sum(one_time_quantity),
+            ),
+            farm,
         )
-        .join(Farm, Farm.id == farm.id)
-        .where(CropRequest.status == CropRequestStatus.OPEN)
-        .where(
-            func.ST_DWithin(
-                CropRequest.approximate_location,
-                Farm.location,
-                CropRequest.radius_miles * METERS_PER_MILE,
-            )
-        )
-        .where(~_is_covered_by_commitment())
         .group_by(CropRequest.crop_name, CropRequest.unit)
         .order_by(customers_interested.desc(), CropRequest.crop_name, CropRequest.unit)
     )

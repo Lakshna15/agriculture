@@ -156,6 +156,30 @@ describe('notifications page', () => {
     expect(await screen.findByText(confirmed.message)).toBeInTheDocument()
   })
 
+  it('links a notification about a requested crop to the grow-offer search', async () => {
+    const available = buildNotification({
+      id: 4,
+      type: 'GROW_OFFER_AVAILABLE',
+      message:
+        'Green Acres is offering to grow Bok Choy, which you asked for. Join the offer under Grow offers.',
+    })
+    openApp('/notifications', [available])
+    const user = userEvent.setup()
+
+    await screen.findByText(available.message)
+    await user.click(findNotificationItem(available.message).getByRole('link', { name: 'Browse grow offers' }))
+
+    expect(await screen.findByRole('heading', { name: 'Browse grow offers' })).toBeInTheDocument()
+  })
+
+  it('shows no grow-offer link on notifications about offers already joined', async () => {
+    openApp('/notifications', [confirmed, ready, alreadyRead])
+
+    await screen.findByText(confirmed.message)
+
+    expect(screen.queryByRole('link', { name: 'Browse grow offers' })).not.toBeInTheDocument()
+  })
+
   it('is reached from the header link', async () => {
     openApp('/customer', [confirmed])
     const user = userEvent.setup()

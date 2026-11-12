@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { useOutletContext } from 'react-router'
+import { Link, useOutletContext } from 'react-router'
 import { describeApiError } from '../api/errors.ts'
 import {
   fetchNotifications,
@@ -66,7 +66,8 @@ export default function NotificationsPage() {
         )}
       </div>
       <p className="mt-2 text-stone-600">
-        News about the crops you committed to: confirmations, progress updates and harvests.
+        News about crops you asked for or committed to: new grow offers, confirmations,
+        progress updates and harvests.
       </p>
 
       <div className="mt-8">
@@ -95,8 +96,9 @@ export default function NotificationsPage() {
 
         {state.status === 'loaded' && state.data.length === 0 && (
           <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-600">
-            You have no notifications yet. When a grow offer you joined is confirmed, updated
-            or ready, you will hear about it here.
+            You have no notifications yet. When a farmer offers to grow a crop you asked for,
+            or a grow offer you joined is confirmed, updated or ready, you will hear about it
+            here.
           </p>
         )}
 
@@ -122,6 +124,16 @@ export default function NotificationsPage() {
                     <time dateTime={notification.created_at} className="mt-1 block text-xs text-stone-500">
                       {formatDateTime(notification.created_at)}
                     </time>
+                    {notification.type === 'GROW_OFFER_AVAILABLE' && (
+                      // The offer answers a request this customer made; joining it starts
+                      // with a search for offers near them.
+                      <Link
+                        to="/customer/grow-offers"
+                        className="mt-2 inline-block text-sm font-medium text-green-800 underline underline-offset-4"
+                      >
+                        Browse grow offers
+                      </Link>
+                    )}
                   </div>
                   {!notification.read && (
                     <button

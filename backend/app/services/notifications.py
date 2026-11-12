@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
@@ -41,22 +43,42 @@ def cancelled_message(offer: GrowOffer) -> str:
     return f"{offer.farm.farm_name} cancelled the grow offer for {offer.crop_name}."
 
 
+def offer_available_message(offer: GrowOffer) -> str:
+    return (
+        f"{offer.farm.farm_name} is offering to grow {offer.crop_name}, which you asked for. "
+        "Join the offer under Grow offers."
+    )
+
+
+def notify_customers(
+    db: Session,
+    customer_ids: Iterable[int],
+    notification_type: NotificationType,
+    message: str,
+) -> None:
+    """Queue one notification for each customer. Does not commit.
+
+    The caller owns the transaction, so the notifications are saved together
+    with the change they announce, or not at all.
+    """
+    db.add_all(
+        Notification(user_id=customer_id, type=notification_type, message=message)
+        for customer_id in customer_ids
+    )
+
+
 def notify_committed_customers(
     db: Session, offer: GrowOffer, notification_type: NotificationType, message: str
 ) -> None:
     """Queue one notification for every customer committed to an offer. Does not commit.
 
-    The caller owns the transaction, so the notifications are saved together
-    with the change they announce, or not at all. Commitments added earlier in
-    the same transaction must have been flushed to be included.
+    Commitments added earlier in the same transaction must have been flushed
+    to be included.
     """
     customer_ids = db.scalars(
         select(CropCommitment.customer_id).where(CropCommitment.grow_offer_id == offer.id)
     )
-    db.add_all(
-        Notification(user_id=customer_id, type=notification_type, message=message)
-        for customer_id in customer_ids
-    )
+    notify_customers(db, customer_ids, notification_type, message)
 
 
 def list_notifications(db: Session, user: User) -> list[Notification]:

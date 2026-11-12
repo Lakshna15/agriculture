@@ -5,6 +5,7 @@ export type NotificationType =
   | 'CROP_UPDATE_POSTED'
   | 'CROP_READY'
   | 'GROW_OFFER_CANCELLED'
+  | 'GROW_OFFER_AVAILABLE'
 
 export type Notification = {
   id: number
