@@ -18,6 +18,7 @@ sequenceDiagram
     Farmer->>App: Open Local demand
     App-->>Farmer: Okra: 12 customers interested, 36 lb/week (totals only)
     Farmer->>App: Grow offer (quantity, price estimate, dates, minimum customers)
+    App-->>Customer: Notification: a farm is offering to grow the crop you asked for
     Customer->>App: Search grow offers nearby and commit to part of the harvest
     App-->>App: Minimum reached: offer becomes CONFIRMED
     App-->>Customer: Notification: confirmed
@@ -153,14 +154,26 @@ The farmer keeps committed customers informed with crop updates. Each has a `sta
 
 ## Notifications
 
-Notifications are in-app only. Customers committed to an offer are told when:
+Notifications are in-app only.
 
-| Event | Type |
-| ----- | ---- |
-| The offer reaches its minimum and is confirmed | `GROW_OFFER_CONFIRMED` |
-| The farmer posts a crop update | `CROP_UPDATE_POSTED` |
-| A `READY` update makes the crop ready | `CROP_READY` |
-| The farmer cancels the offer | `GROW_OFFER_CANCELLED` |
+| Event | Who is told | Type |
+| ----- | ----------- | ---- |
+| A farmer creates a grow offer | Customers counted in that farm's local demand for the crop | `GROW_OFFER_AVAILABLE` |
+| The offer reaches its minimum and is confirmed | Committed customers | `GROW_OFFER_CONFIRMED` |
+| The farmer posts a crop update | Committed customers | `CROP_UPDATE_POSTED` |
+| A `READY` update makes the crop ready | Committed customers | `CROP_READY` |
+| The farmer cancels the offer | Committed customers | `GROW_OFFER_CANCELLED` |
+
+**Telling requesters about a new offer.** Without it, the loop broke at its most important
+hand-off: a farmer answered the demand and the customers who created it were not told.
+When an offer is created, every customer with an open request for that crop, whose travel
+radius reaches the farm, and who has not already joined an active offer for the crop
+receives one notification with a link to the grow-offer search. That set of customers is
+computed by the same query as the farmer's local-demand totals, so the two cannot disagree.
+The notifications are saved in the offer's transaction, and nothing about the recipients
+is returned to the farmer. A request made *after* the offer gets no notification; the
+customer finds the offer by searching. Requirements FR-30 to FR-34 and their acceptance
+tests are in [requirements.md](requirements.md).
 
 A notification is written in the same transaction as the event it reports, so there is
 never one without the other. Confirmation is announced once, to everyone committed at that

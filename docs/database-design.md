@@ -221,6 +221,7 @@ These are tested on two real database connections in
 | `bc33c01abf89` | Grow-On-Demand: crop requests, grow offers, commitments |
 | `84cbcd5aa219` | Crop polls, crop updates and notifications |
 | `e1a7c4b9d2f3` | `application_events` |
+| `f3b8d2a91c47` | Allow the `GROW_OFFER_AVAILABLE` notification type (assignment improvement); downgrading removes those notifications first |
 
 Every schema change is a migration; the database is never dropped and recreated as an
 upgrade strategy, and development data survives upgrades. `alembic check` confirms the

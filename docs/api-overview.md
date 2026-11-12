@@ -186,7 +186,9 @@ reservation and nothing else about them.
 
 The rules behind these endpoints, including what farmers can and cannot see, are in
 [grow-on-demand.md](grow-on-demand.md). Grow-offer search takes the nearby-search
-parameters plus an optional `crop`.
+parameters plus an optional `crop`. Creating a grow offer also sends a
+`GROW_OFFER_AVAILABLE` notification to each customer counted in the farm's local demand for
+that crop; the response is unchanged and says nothing about who was told.
 
 ### Notifications
 
@@ -198,7 +200,8 @@ parameters plus an optional `crop`.
 | `POST` | `/api/notifications/read-all` | Mark all as read | Signed in | `204` |
 
 Every notification endpoint works on the caller's own notifications; another user's
-notification id is `404`.
+notification id is `404`. `type` is one of `GROW_OFFER_AVAILABLE`, `GROW_OFFER_CONFIRMED`,
+`CROP_UPDATE_POSTED`, `CROP_READY` and `GROW_OFFER_CANCELLED`.
 
 ## Analytics side effects
 
