@@ -1,136 +1,43 @@
 # Farm2Local
 
-A location-aware agriculture marketplace that connects customers with nearby farms, and
-lets customers ask local farmers to grow the crops they cannot find.
+A location-aware farm marketplace that connects customers with nearby farms and lets
+customers ask local farmers to grow the crops they cannot find. Built for the course
+*AI-Assisted Software Engineering*, with AI as the main engineering collaborator and the
+author directing and checking every stage.
 
-**Documentation:** [Architecture](docs/architecture.md) ·
-[Database design](docs/database-design.md) · [API overview](docs/api-overview.md) ·
-[Grow-On-Demand](docs/grow-on-demand.md) · [Data pipeline](docs/data-pipeline.md)
+## 1. Project Overview
 
-## Project Overview
+**Farm2Local** is a full-stack web application for two kinds of user.
 
-Farm2Local is a full-stack web application with three parts:
+- **Customers** search for fresh products on farms within a distance they choose, reserve
+  them for pickup, and book farm experiences such as pick-your-own days and farm tours.
+- **Farmers** run a farm profile, list products with tracked stock, host events, and see
+  what nearby customers want before deciding what to plant.
 
-- **A marketplace.** Farmers list fresh products and bookable farm experiences. Customers
-  search by location and travel radius, reserve products for pickup and book places at
-  pick-your-own days and farm tours.
-- **Grow-On-Demand.** When a search finds nothing, customers can request the crop. Farmers
-  see the combined local demand, offer to grow it, and the offer is confirmed once enough
-  customers commit. Farmers then share the crop's progress until harvest.
-- **An analytics pipeline.** A daily Airflow DAG turns the marketplace's activity into
-  answers about demand and supply, in a warehouse kept apart from the application's
-  database.
+**Grow-On-Demand** is what sets it apart. When a search finds nothing, the customer can
+request the crop. Requests from customers within reach of a farm add up to *local demand*,
+shown to the farmer as totals only, never as individual customers or locations. The farmer
+offers to grow the crop; customers commit to part of the harvest; once enough commit, the
+offer is confirmed and the farmer posts updates until harvest.
 
-It runs entirely on a local machine with Docker Compose and needs no cloud account.
+**Main features**
 
-## Problem
+- Product search by location and radius (5 to 100 miles), name, category and availability,
+  sorted by distance, price or harvest date
+- Reservations that hold stock, farm events with capacity, and a status workflow for both
+- Crop requests, private local demand, grow offers, commitments with automatic confirmation,
+  the crop journey, crop polls and in-app notifications
+- **Added for this assignment:** customers are notified when a farmer creates a grow offer
+  that answers their request. Before, that hand-off was silent and the customer only found
+  the offer by searching on their own initiative ([details](docs/implementation-log.md))
+- Security hardening: throttled login, security headers, request size limits, errors that
+  reveal nothing, customer coordinates kept out of logs
+- A daily analytics pipeline (Airflow, dbt, DuckDB) answering questions about demand and
+  supply from a read-only copy of the data
 
-Small farms and the people who live near them have trouble finding each other. Customers
-do not know which nearby farm has eggs this week or when the strawberries are ready, and
-general marketplaces are not organized around distance. Farmers, in turn, decide what to
-plant months ahead with little idea of what local customers would actually buy, so demand
-for crops nobody grows nearby goes unnoticed.
+Screenshots of every screen are in [`screenshots/application/`](screenshots/application/).
 
-## Solution
-
-Farm2Local organizes everything around where people are:
-
-- Every farm has a location, and every search is a radius around the customer, answered by
-  PostGIS inside the database.
-- Stock is tracked per product with a full history, and reservations take stock under a
-  database lock, so two customers can never both get the last units.
-- A search that comes up empty is not a dead end: it leads straight to a request for that
-  crop, which feeds the demand farmers see.
-- Customers' locations stay private. Farmers see demand as totals for their own area,
-  never as individual customers or coordinates.
-
-## Grow-On-Demand
-
-```mermaid
-flowchart LR
-    search["Customer searches,<br/>finds nothing"] --> request["Crop request<br/>(quantity, how often,<br/>travel radius)"]
-    request --> demand["Local demand<br/>totals near each farm"]
-    demand --> offer["Farmer's grow offer<br/>(minimum customers)"]
-    offer --> commit["Customers commit<br/>to part of the harvest"]
-    commit --> confirmed["Minimum reached:<br/>offer CONFIRMED"]
-    confirmed --> journey["Crop updates<br/>and notifications<br/>until harvest"]
-```
-
-- Requests from customers whose travel radius reaches a farm are added together into
-  demand that farmer can see: how many customers want a crop and how much per week.
-- A farmer's grow offer names a quantity, an estimated price, planting and harvest dates and
-  the number of customers it needs. When enough commit, it is confirmed automatically, under
-  a row lock so simultaneous commitments are counted correctly.
-- The farmer posts updates from planting to harvest; committed customers are notified in
-  the app and can follow the crop's journey. Farmers can also poll nearby customers on what
-  to grow next.
-
-The full rules, including what farmers can and cannot see, are in
-[docs/grow-on-demand.md](docs/grow-on-demand.md).
-
-## Features
-
-**For customers**
-
-- Search products by location, radius, name, category and availability, sorted by
-  distance, price or harvest date
-- Reserve products for pickup and book farm experiences, then view or cancel reservations
-- Request crops that no nearby farm sells, straight from an empty search
-- Browse and join grow offers, follow a crop's journey, vote in crop polls
-- In-app notifications with an unread count
-
-**For farmers**
-
-- A farm profile, products with stock levels and history, hidden or visible listings
-- Farm events with capacity, and the reservations and bookings for them
-- Local demand for crops near the farm, grow offers created from it, crop updates
-- Crop polls with live vote counts
-
-**Platform**
-
-- Role-based access for customers and farmers, enforced by the API
-- Loading, empty and error states throughout the interface
-- Security hardening: login throttling, security headers, size limits, no internal details
-  in errors, customer coordinates kept out of logs
-- A daily, idempotent analytics pipeline with data quality tests
-
-## Technology Stack
-
-| Layer | Technology |
-| ----- | ---------- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router |
-| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, Alembic |
-| Database | PostgreSQL 17 with PostGIS 3.5 |
-| Authentication | Argon2id password hashes, HS256 JWT access tokens |
-| Data pipeline | Apache Airflow 3, PyArrow (Parquet), dbt, DuckDB |
-| Infrastructure | Docker Compose |
-| Testing | Pytest, Vitest, React Testing Library, Playwright |
-
-### Significant dependencies
-
-| Dependency | Why it is used |
-| ---------- | -------------- |
-| `psycopg` 3 | PostgreSQL driver for SQLAlchemy and the pipeline's extract |
-| `geoalchemy2` | PostGIS column types and spatial functions for SQLAlchemy |
-| `pydantic-settings` | Typed configuration loaded from environment variables |
-| `argon2-cffi` | Argon2id password hashing |
-| `PyJWT` | Signing and verifying access tokens |
-| `email-validator` | Email validation behind Pydantic's `EmailStr` |
-| `tzdata` | Time zone database for platforms without one, such as Windows |
-| `httpx2` | HTTP client for FastAPI's test client (dev only) |
-| `@tailwindcss/vite` | Tailwind CSS integration for Vite |
-| `jsdom` | Browser environment for component tests (dev only) |
-| `@playwright/test` | Browser tests (dev only; pinned exactly because it drives browsers through a versioned protocol) |
-| Apache Airflow | Schedules and runs the analytics DAG (the official image, unchanged) |
-| `pyarrow` | Parquet files, and the filesystem layer that makes S3 a configuration change |
-| `dbt-core`, `dbt-duckdb` | Transformations and data quality tests as versioned SQL |
-| `duckdb` | The analytical database the marts live in, separate from PostgreSQL |
-
-The frontend uses the browser's `fetch` and React context only; there is no HTTP client or
-state-management library. The pipeline's libraries live in their own virtual environment
-inside the Airflow image, so Airflow's pinned versions and the pipeline's never conflict.
-
-## System Architecture
+## 2. Architecture Summary
 
 ```mermaid
 flowchart LR
@@ -142,103 +49,153 @@ flowchart LR
     raw --> dbt["dbt"] --> duck[("DuckDB marts")]
 ```
 
-- **Frontend.** A single-page app with a dashboard for each role. It talks to the API
-  through the dev server's proxy, so there is one origin and no cross-origin access.
-- **Backend.** Routers handle HTTP, dependencies identify the caller and check role and
-  ownership, services hold the business rules and transactions, and SQLAlchemy models
-  carry the constraints that back them.
-- **Database.** PostgreSQL with PostGIS answers every distance question and enforces the
-  rules that matter most with constraints and row locks.
-- **Analytics.** Kept out of the request path entirely: the application records events, and
-  the pipeline analyzes a read-only snapshot in a different engine.
+| Layer | Technology |
+| ----- | ---------- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router |
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, Alembic |
+| Database | PostgreSQL 17 with PostGIS 3.5 |
+| Authentication | Argon2id password hashes, HS256 JWT access tokens |
+| Data pipeline | Apache Airflow 3, PyArrow (Parquet), dbt, DuckDB |
+| Infrastructure | Docker Compose |
+| Testing | Pytest, Vitest, React Testing Library, Playwright |
 
-### Security
+The browser talks to one origin; the dev server forwards `/api` to the backend. Routers
+handle HTTP, dependencies check who is calling and what they own, services hold the
+business rules and transactions, and SQLAlchemy models carry the database constraints. The
+analytics pipeline reads a snapshot and never writes to the application's database.
 
-| Concern | Protection |
-| ------- | ---------- |
-| Passwords | Argon2id hashes, never returned; unknown emails and wrong passwords answered identically |
-| Guessing | 5 failed logins per email or 50 per client in 15 minutes, then `429` with `Retry-After` |
-| Access | Role and ownership checked by the API on every protected route; the frontend only mirrors it |
-| Tokens | HS256 only, required expiry; the server refuses a short or example signing key |
-| Errors | `422` responses never echo submitted values; `500` responses never describe the cause |
-| Requests | Bodies over 1 MiB refused before parsing; security headers on every response; no CORS |
-| Privacy | Customer coordinates removed from access logs, never shown to farmers, and only a coarse region reaches analytics |
-| Secrets | Only in `.env`, which is ignored by version control; `.env.example` holds placeholders |
+**Important design decisions**
 
-Details are in [docs/architecture.md](docs/architecture.md).
+| Decision | Why |
+| -------- | --- |
+| Distance is computed by PostGIS (`ST_DWithin`, `ST_Distance`) on generated, indexed geography columns | Correct distances on the Earth's surface, using an index, with no farms loaded into Python |
+| Local demand matches on customer locations rounded to about 0.7 miles and returns totals only | Customers' locations stay private, by design rather than by convention |
+| Row locks (`SELECT ... FOR UPDATE`) for stock, event capacity and offer confirmation, with unique constraints as the final guard | Simultaneous requests cannot oversell, overbook or leave a full offer unconfirmed |
+| Side effects (stock history, notifications, analytics events) are written in the same transaction as their cause | Never one without the other |
+| Prices are `NUMERIC(10, 2)` and travel as strings | No binary floating-point money |
+| Every schema change is an Alembic migration | Development data survives upgrades |
+| Analytics run on a read-only snapshot in DuckDB | Analysis can never slow down or change the marketplace |
+| One definition of local demand serves both the farmer's totals and the new notifications | The two features cannot disagree about who is waiting for a crop |
 
-## Database
+Details: [architecture](docs/architecture.md), [security](docs/security.md),
+[database design](docs/database-design.md), [UI design](docs/ui-design.md).
 
-Sixteen tables cover accounts, farms, products and stock history, reservations, farm events,
-the Grow-On-Demand workflow, polls, notifications and analytics events. The full
-entity-relationship diagram is in [docs/database-design.md](docs/database-design.md).
+## 3. AI Models and Tools Used
 
-Key decisions:
+| Model or tool | Role | Evidence |
+| ------------- | ---- | -------- |
+| **Claude Code** (desktop app) with **Claude Opus 5.5** (`claude-opus-5-5`) | Primary implementing engineer for all ten build phases and the assignment improvement: planning documents, requirements, design, code, tests, test runs, security review, documentation, and screenshot automation. Worked from the author's [master specification](docs/ai/master-specification.md) and [CLAUDE.md](CLAUDE.md). Over 1,700 responses recorded from 2026-10-06 to 2026-11-12; [prompt log](docs/ai/prompt-log.md) |
+| Claude Code's permission checks | Blocked the agent from renaming a Docker system folder until the author approved; the agent also asks before any change outside the project | [AI interaction log](docs/ai/ai-interaction-log.md) |
+| **Antigravity** with **Gemini 4 Hydrogen** | Independent second-model reviewer and submission auditor: audited the repository against the course brief and performed the critical code review of the Grow-On-Demand notification change (`docs/ai/second-model-code-review-prompt.md`) | [Second-model review](docs/ai/second-model-code-review-response.md), [AI interaction log](docs/ai/ai-interaction-log.md) |
 
-- **Constraints, not just code.** Rules two simultaneous requests could both pass, such as
-  one farm per farmer, one open request per crop and one commitment per offer, are unique
-  constraints. Ranges, statuses and enum values are named `CHECK` constraints.
-- **Row locks** on products, events, reservations and grow offers make stock, capacity and
-  confirmation correct under concurrent requests; tests prove it on two connections.
-- **Exact money.** Prices are `NUMERIC(10, 2)` and travel through the API as strings.
-- **Generated geography.** Locations are `geography(Point, 4326)` columns that PostgreSQL
-  generates from latitude and longitude, with GiST indexes.
-- **Migrations only.** Every schema change is an Alembic migration.
+Why one model did the building and a second reviewed it: a single agent working from one specification kept the
+code, tests and documentation consistent over a long project. The cost is that its blind
+spots go unchallenged, which is why a second model (Gemini 4 Hydrogen in Antigravity) was
+used as an independent code reviewer and repository auditor rather than as a second builder.
 
-```bash
-docker compose exec backend alembic upgrade head        # apply migrations
-docker compose exec backend alembic current             # show the current revision
-docker compose exec backend alembic revision --autogenerate -m "describe the change"
-```
+## 4. AI Engineering Analysis
 
-## Geographic Search
+Drawn from the project record in the [AI interaction log](docs/ai/ai-interaction-log.md).
 
-Customers search within 5, 10, 25, 50 or 100 miles of a point they type in or take from the
-browser.
+**What AI did particularly well**
 
-- `farms.location` is generated by PostgreSQL from the farm's coordinates and indexed with
-  GiST.
-- The radius filter is `ST_DWithin(location, point, meters)`, which uses that index, and
-  distances come from `ST_Distance`, measured along the Earth's surface. No farm is loaded
-  into Python to measure distance.
-- Product results can be filtered by name, category and availability today, and sorted by
-  distance, price or most recent harvest. Farm experiences, grow offers and polls use the
-  same search.
-- Local demand runs the other way: it finds the crop requests whose own travel radius
-  reaches a farm, using each request's location rounded to about 0.7 miles.
+- Followed a 25,000-character specification with hard rules across ten phases, stopping
+  after each one and reporting what passed and failed.
+- Designed for concurrency and privacy in the database: row locks with tests on two
+  connections, and demand matching that cannot reveal a customer's location.
+- Found real security problems in its own earlier work: seven in the Phase 8 review, and a
+  leaked signing key in startup errors during the Phase 10 setup check.
+- Checked its tests by breaking the code on purpose, and found a concurrency test that had
+  been passing without proving anything.
+- Said plainly when it could not test something (Phase 9, Docker down) rather than claiming
+  success, and asked instead of guessing when the assignment brief was missing.
 
-A browser-provided location is rounded to about 100 meters before it is sent, and the
-backend keeps search coordinates out of its access log.
+**Where AI struggled or failed**
 
-## Testing
+- **Out-of-date knowledge of fast-moving libraries.** It assumed Airflow 2's meaning of
+  `@daily`, which in Airflow 3 would have broken the pipeline's idempotency. It used a
+  `DagBag` argument Airflow 3.3 had removed, and a route-listing approach FastAPI 0.142 no
+  longer supports.
+- **Confident but wrong statements in documentation:** three false claims in the Phase 10
+  drafts, two wrong test citations in the requirements, a wrong daylight-saving date, and a
+  manual test step that contradicted its own acceptance criteria. All were caught by
+  checking each claim against the code before finishing.
+- **Tests that test too little.** One concurrency test passed with the lock removed.
+- **Blind spots outside the tests.** Changing the notifications page, it left a subtitle
+  that became false; only looking at the screenshots caught it.
+- **Writing a lot before running anything.** In Phase 9 it wrote the entire pipeline while
+  Docker was down.
 
-| Suite | Command | Covers |
-| ----- | ------- | ------ |
-| Backend | `docker compose exec backend pytest` | Every endpoint's rules, authorization, validation, constraints, concurrency, security hardening, event recording |
-| Frontend | `cd frontend && npm test` | Pages and components against an in-memory fake of the API, the API client and helpers |
-| Type check and build | `cd frontend && npm run build` | TypeScript across the app and the browser tests |
-| Browser | `cd frontend && npm run test:e2e` | Complete farmer and customer flows in a real browser against a real backend |
-| Pipeline | `docker compose --profile pipeline run --rm pipeline python -m pytest` | Storage, validation, the DAG as Airflow loads it, and an end-to-end pipeline run |
+**Tradeoffs and challenges**
 
-- **Backend.** The suite builds its own `<POSTGRES_DB>_test` database from the migrations
-  and rolls every test back. The concurrency tests run two threads on two connections and
-  fail if the row locks are removed.
-- **Browser.** Playwright starts a separate `backend-e2e` container whose `<POSTGRES_DB>_e2e`
-  database is recreated empty on every run, so tests never touch development data. One test
-  walks every step of both flows: a farmer registers, creates a farm, a product, stock and an
-  event; a customer searches with a chosen radius, reserves the product and the event, and
-  requests a missing crop; the farmer sees the demand and makes a grow offer; the customer
-  joins it, is notified, and follows the crop journey the farmer updates. On Windows the
-  tests use the installed Microsoft Edge; elsewhere run `npx playwright install chromium`
-  once or set `PLAYWRIGHT_CHANNEL`.
-- **Pipeline.** The end-to-end test acts as farmers and customers through the API, runs the
-  whole pipeline and checks every mart and business question against known answers. It
-  needs the browser-test backend on a fresh database:
+- **Speed versus verification.** AI produces large, plausible changes quickly; checking them
+  is the slow part and cannot be skipped.
+- **Environment problems** (Windows Smart App Control, a recurring Docker Desktop crash)
+  needed human approval to fix outside the project, which slowed the work but kept the
+  author in control of the machine.
+- **One builder model** gave consistency but no independent challenge; a second model adds
+  review at the cost of moving context between tools.
+- **Evidence capture.** Recording every prompt and decision takes deliberate effort, and
+  missing it cannot be repaired later.
 
-```bash
-docker compose --profile e2e up -d --force-recreate --wait backend-e2e
-docker compose --profile pipeline run --rm -e POSTGRES_DB=farm2local_e2e -e PIPELINE_TEST_API_URL=http://backend-e2e:8000 pipeline python -m pytest
-```
+**Prompting strategies**
+
+| Worked | Did not work as well |
+| ------ | -------------------- |
+| A complete specification up front (scope, stack, constraints, exclusions, priorities, a fixed report format), then one short prompt per phase | Short prompts after the specification's scope ended ("next phase"), which left the agent to ask what was meant |
+| Explicit rules against the agent's failure modes: never claim completion when tests fail, never run Git, no AI attribution in code | "fix all the bugs": effective, but it gave the agent broad latitude, including over changes outside the project that needed a permission check |
+| Asking for options with tradeoffs and a recommendation, then making the decision ("Go with Option A") | The first assignment prompt, which mixed planning with actions the author wanted to keep (Git, GitHub checks) and was stopped and rewritten |
+| Stating boundaries: all work local, the author uploads, stop for scope decisions | |
+
+## 5. Engineering Reflection
+
+> **To be written by the author, in their own words.** This section is intentionally not
+> drafted by AI. The brief asks for four answers:
+>
+> 1. How would you have approached the project without AI?
+> 2. What did AI help you accomplish more effectively?
+> 3. What did AI make more difficult, or potentially worse?
+> 4. What did you learn about engineering software with AI?
+>
+> Useful material from this project: the [AI interaction log](docs/ai/ai-interaction-log.md)
+> (mistakes and corrections), the [implementation log](docs/implementation-log.md) and the
+> [prompt log](docs/ai/prompt-log.md).
+
+## 6. Supporting Documentation and Context Files
+
+**Context given to AI**
+
+| File | What it is |
+| ---- | ---------- |
+| [docs/ai/master-specification.md](docs/ai/master-specification.md) | The author's specification, sent as the first prompt; it governed all ten build phases |
+| [CLAUDE.md](CLAUDE.md) | Standing instructions for AI coding agents in this repository, written during the assignment from the specification's rules |
+| [docs/ai/prompts/](docs/ai/prompts/) | The assignment's kickoff prompt: version 1 (interrupted) and version 2 |
+| [docs/architecture.md](docs/architecture.md) | System architecture and technical decisions |
+| [docs/security.md](docs/security.md) | Security and privacy requirements, controls and review history |
+| [docs/ai/second-model-review-prompt.md](docs/ai/second-model-review-prompt.md), [docs/ai/second-model-code-review-prompt.md](docs/ai/second-model-code-review-prompt.md), [docs/ai/second-model-code-review-response.md](docs/ai/second-model-code-review-response.md) | Independent second-model review prompts and Antigravity (`Gemini 4 Hydrogen`) code review response |
+
+**Engineering documents**
+
+| File | Covers |
+| ---- | ------ |
+| [docs/project-plan.md](docs/project-plan.md) | Purpose, scope, constraints, assumptions, milestones, risks, completion criteria |
+| [docs/requirements.md](docs/requirements.md) | Personas, user stories, functional and non-functional requirements, acceptance criteria |
+| [docs/ui-design.md](docs/ui-design.md) | Screens, navigation, states and UI decisions |
+| [docs/database-design.md](docs/database-design.md) | Entity-relationship diagram, constraints, concurrency, migrations |
+| [docs/api-overview.md](docs/api-overview.md) | Every endpoint, who may call it and its rules |
+| [docs/grow-on-demand.md](docs/grow-on-demand.md) | The Grow-On-Demand rules, including the new notification |
+| [docs/data-pipeline.md](docs/data-pipeline.md) | The analytics pipeline |
+| [docs/testing.md](docs/testing.md) | Testing strategy, final results, defects found, manual steps |
+| [docs/implementation-log.md](docs/implementation-log.md) | The assignment improvement, iteration by iteration |
+| [docs/assignment-audit.md](docs/assignment-audit.md) | The repository audited against the course brief |
+
+**AI workflow evidence**
+
+| File | Covers |
+| ---- | ------ |
+| [docs/ai/prompt-log.md](docs/ai/prompt-log.md) | Every prompt, with times and what came back |
+| [docs/ai/ai-interaction-log.md](docs/ai/ai-interaction-log.md) | Useful results, AI mistakes, and the author's corrections and decisions |
+| [screenshots/README.md](screenshots/README.md) | The evidence index: every screenshot and what it shows |
 
 ## Local Setup
 
@@ -283,8 +240,9 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`, register as a farmer in one browser and as a customer in
-another (or a private window), and try the flows above.
+Open `http://localhost:5173`. Register as a farmer in one browser and as a customer in
+another (or a private window). Step-by-step checks of the main flow, including the
+assignment improvement, are in [docs/testing.md](docs/testing.md#checking-the-improvement-by-hand).
 
 | Service | Address |
 | ------- | ------- |
@@ -319,63 +277,39 @@ Set in `.env` (copied from `.env.example`):
 | `MARKETPLACE_TIMEZONE` | The time zone that decides what "today" is | `America/New_York` |
 | `AIRFLOW_PORT` | Host port for the Airflow interface | `8080` |
 
-Optional, set in the shell when needed:
+Optional, set in the shell when needed: `API_PROXY_TARGET` (where the dev server sends
+`/api`, default `http://localhost:8000`), `E2E_BACKEND_PORT` (browser-test backend, default
+`8001`), `E2E_KEEP_BACKEND` (leave it running after the tests) and `PLAYWRIGHT_CHANNEL`
+(default `msedge` on Windows).
 
-| Variable | Purpose | Default |
-| -------- | ------- | ------- |
-| `API_PROXY_TARGET` | Where the frontend dev server sends `/api` | `http://localhost:8000` |
-| `E2E_BACKEND_PORT` | Host port of the browser-test backend | `8001` |
-| `E2E_KEEP_BACKEND` | Leave the browser-test backend running after the tests | unset |
-| `PLAYWRIGHT_CHANNEL` | Browser for the browser tests | `msedge` on Windows |
+## Testing
 
-Inside Docker the backend always reaches the database at `db:5432`; `POSTGRES_HOST` and
-`POSTGRES_PORT` matter only when it runs on the host.
+| Suite | Command | Covers |
+| ----- | ------- | ------ |
+| Backend | `docker compose exec backend pytest` | Every endpoint's rules, authorization, validation, constraints, concurrency, security, notifications, event recording |
+| Frontend | `cd frontend && npm test` | Pages and components against an in-memory fake of the API |
+| Type check and build | `cd frontend && npm run build` | TypeScript across the app and the browser tests |
+| Browser | `cd frontend && npm run test:e2e` | Complete farmer and customer flows in a real browser against a real backend |
+| Pipeline | `docker compose --profile pipeline run --rm pipeline python -m pytest` | Storage, validation, the DAG, and an end-to-end pipeline run |
+| Screenshots | `cd frontend && npm run screenshots` | Drives the real application and saves every screen to `screenshots/application/` |
 
-## API Documentation
+Final results on 2026-11-12: **627 backend, 229 frontend, 4 browser and 40 pipeline tests
+passed**. The strategy, exact commands, defects found and what was not verified are in
+[docs/testing.md](docs/testing.md).
 
-The API has 48 operations under `/api`, plus `/health`. FastAPI serves interactive
-documentation at `http://localhost:8000/docs`; [docs/api-overview.md](docs/api-overview.md)
-lists every endpoint with who may call it and the rules it enforces.
+- The backend suite builds its own `<POSTGRES_DB>_test` database from the migrations and
+  rolls every test back; the concurrency tests use two real connections.
+- The browser tests start a separate `backend-e2e` container with an empty
+  `<POSTGRES_DB>_e2e` database, so they never touch development data. On Windows they use
+  the installed Microsoft Edge; elsewhere run `npx playwright install chromium` once.
+- The pipeline's end-to-end test needs that backend on a fresh database:
 
-| Area | Endpoints |
-| ---- | --------- |
-| Accounts | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
-| Farms | `/api/farms`, `/api/farms/me`, `/api/farms/{farm_id}` |
-| Products | `/api/products`, `/api/products/mine`, `/api/products/{product_id}`, `.../inventory`, `/api/products/search` |
-| Reservations | `/api/reservations`, `.../mine`, `.../farm`, `.../{reservation_id}/status` |
-| Farm experiences | `/api/events`, `/api/events/mine`, `/api/events/search`, `/api/event-reservations` and its `mine`, `farm` and `status` routes |
-| Grow-On-Demand | `/api/crop-requests`, `/api/demand`, `/api/grow-offers` and its search, detail, cancel, complete and updates routes, `/api/crop-commitments`, `/api/crop-polls`, `/api/crop-votes` |
-| Notifications | `/api/notifications`, `.../unread-count`, `.../{notification_id}/read`, `.../read-all` |
-
-Errors are JSON with a `detail` field and consistent status codes: `401` unauthenticated,
-`403` not allowed, `404` not found, `409` conflict with current state, `422` invalid input,
-`429` too many failed logins.
-
-## Data Engineering Pipeline
-
-```mermaid
-flowchart LR
-    pg[("PostgreSQL")] -- "extract<br/>read-only" --> raw[("Parquet<br/>snapshot")]
-    raw -- "validate" --> checked{{"schema, counts,<br/>keys, cutoff"}}
-    checked -- "dbt build" --> marts[("DuckDB marts")]
-    marts --> answers["Business<br/>questions"]
+```bash
+docker compose --profile e2e up -d --force-recreate --wait backend-e2e
+docker compose --profile pipeline run --rm -e POSTGRES_DB=farm2local_e2e -e PIPELINE_TEST_API_URL=http://backend-e2e:8000 pipeline python -m pytest
 ```
 
-- **Events.** The backend records ten kinds of activity in `application_events`, such as
-  searches, searches with no result, reservations, crop requests and commitments. Actions
-  are recorded in the same transaction as the change. Browsing events are anonymous, and no
-  event holds personal details or exact locations.
-- **One idempotent DAG.** `extract → validate → prepare_transformations` runs daily in
-  Airflow. The extract reads one consistent read-only snapshot into Parquet, validation
-  stops a bad snapshot before anything is built, and `dbt build` produces staging models and
-  six marts in DuckDB. Re-running a date gives the same result.
-- **Data quality.** 118 dbt tests on primary keys, required values, allowed values and
-  relationships, plus unit tests for the trickiest calculations.
-- **Answers.** Which crops are most searched, which find nothing, which regions have the most
-  unmet demand, which farms turn stock over fastest, what share of grow offers reach their
-  minimum, and which crops have strong demand but little supply.
-- **Local first.** No cloud account is needed; raw storage is addressed by URI so S3 can
-  replace the local directory later.
+## Data Pipeline
 
 ```bash
 docker compose --profile pipeline up -d --build pipeline      # Airflow at localhost:8080
@@ -384,69 +318,44 @@ docker compose --profile pipeline run --rm pipeline python -m analytics.question
 ```
 
 Airflow's user is `admin`; its generated password is in
-`/opt/airflow/simple_auth_manager_passwords.json.generated` inside the container. Everything
-else is in [docs/data-pipeline.md](docs/data-pipeline.md).
+`/opt/airflow/simple_auth_manager_passwords.json.generated` inside the container. See
+[docs/data-pipeline.md](docs/data-pipeline.md).
 
 ## Project Structure
 
 ```
-farm2local/
+├── CLAUDE.md               Instructions for AI coding agents
 ├── backend/
 │   ├── alembic/            Migration environment and versions
 │   ├── app/
 │   │   ├── main.py         FastAPI application: middleware, error handlers, routers
 │   │   ├── config.py       Settings loaded from the environment
-│   │   ├── database.py     Engine, session factory and session dependency
 │   │   ├── errors.py       Validation and unexpected-error responses
-│   │   ├── log_redaction.py  Keeps query strings out of the access log
 │   │   ├── dependencies/   Current user, role and ownership checks
 │   │   ├── middleware/     Security headers and request size limit
 │   │   ├── models/         SQLAlchemy models and constraints
 │   │   ├── routers/        API routes
 │   │   ├── schemas/        Pydantic request and response models
-│   │   └── services/       Business rules: search, stock, reservations, Grow-On-Demand,
-│   │                       notifications, login throttling, application events
+│   │   └── services/       Business rules
 │   ├── scripts/            Resets the database used by the browser tests
-│   ├── tests/
-│   └── Dockerfile
+│   └── tests/
 ├── frontend/
-│   ├── e2e/                Playwright browser tests
-│   └── src/
-│       ├── api/            Typed calls to the backend
-│       ├── auth/           Session state and route guards
-│       ├── components/     Forms, cards and shared fields
-│       ├── data/           Reference data: US states, product, event and crop options
-│       ├── lib/            Formatting, input parsing, data loading helpers
-│       ├── pages/          Customer and farmer dashboards, notifications, crop journey
-│       └── test/           Test setup and the fake API
-├── data-pipeline/
-│   ├── ingestion/          Extract to Parquet, raw storage, snapshot validation
-│   ├── airflow/            The DAG and the script that starts Airflow
-│   ├── dbt/                Staging, intermediate and mart models with their tests
-│   ├── analytics/          Queries answering the business questions
-│   ├── data/               Raw snapshots and the DuckDB warehouse (generated)
-│   ├── tests/
-│   └── Dockerfile
-├── docs/                   Architecture, database, API, Grow-On-Demand and pipeline guides
+│   ├── e2e/                Playwright browser tests and the screenshot script
+│   └── src/                api, auth, components, data, lib, pages, test
+├── data-pipeline/          ingestion, airflow, dbt, analytics, tests
+├── docs/                   Plan, requirements, design, security, testing, logs
+│   └── ai/                 Master specification, prompt log, interaction log, review prompts
+├── screenshots/            Planning, AI interactions, the application, development
 ├── docker-compose.yml
-├── .env.example
-└── README.md
+└── .env.example
 ```
 
 ## Future Improvements
 
-- **Deployment.** Serve the production build behind HTTPS with a Content-Security-Policy and
-  HSTS, run the API with several workers, and add continuous integration once the
-  repository is published.
-- **Sessions.** Move the access token to an `HttpOnly` cookie with refresh tokens, so script
-  in the page cannot read it.
-- **Shared rate limiting.** Keep login throttling in a shared store such as Redis so it
-  works across several backend processes and behind a proxy.
-- **Addresses instead of coordinates.** Geocode farm addresses and show results on a map;
-  coordinates are typed in by hand today.
-- **Notifications outside the app.** Optional email for confirmations and harvests.
-- **Photos.** Upload crop-update photos to object storage instead of linking to them.
-- **Richer analytics.** Record prices at reservation time, match crop names across singular
-  and plural forms, extract events incrementally, and give the pipeline its own read-only
-  database role and S3 storage.
-- **Administration.** Tools for the existing `ADMIN` role to moderate listings and accounts.
+- Deploy behind HTTPS with a Content-Security-Policy and HSTS, with continuous integration.
+- Move the access token to an `HttpOnly` cookie with refresh tokens.
+- Keep login throttling in a shared store such as Redis for several backend processes.
+- Geocode farm addresses and show results on a map instead of typed coordinates.
+- Show matching grow offers on the customer's crop requests page (Option B from the
+  [assignment audit](docs/assignment-audit.md)), which also covers offers made before a request.
+- Optional email notifications; uploaded crop photos; tools for the `ADMIN` role.
