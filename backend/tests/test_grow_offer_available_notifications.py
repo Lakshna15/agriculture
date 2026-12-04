@@ -160,6 +160,26 @@ def test_ac5_a_customer_whose_only_offer_was_cancelled_is_told(
     assert recipients(db_session) == {let_down.id}
 
 
+def test_ac5_a_customer_whose_earlier_offer_was_completed_is_told_about_their_new_request(
+    client: TestClient, db_session: Session, farmer: User
+) -> None:
+    """A harvest already received does not cover the customer's next request."""
+    other_farm = create_farmer_with_farm(db_session, "other@example.com", farm_name="Hill Farm")
+    returning = customer(db_session, "Returning")
+    create_crop_request(
+        db_session, returning, crop_name="Bok Choy", status=CropRequestStatus.CANCELLED
+    )
+    harvested_offer = create_grow_offer(
+        db_session, other_farm, crop_name="Bok Choy", status=GrowOfferStatus.COMPLETED
+    )
+    create_commitment(db_session, returning, harvested_offer)
+    create_crop_request(db_session, returning, crop_name="Bok Choy")
+
+    offer_to_grow(client, farmer)
+
+    assert recipients(db_session) == {returning.id}
+
+
 def test_ac6_exactly_the_customers_counted_in_local_demand_are_told(
     client: TestClient, db_session: Session, farmer: User
 ) -> None:

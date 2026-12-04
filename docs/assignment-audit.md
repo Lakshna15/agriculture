@@ -42,7 +42,7 @@ claim appears in a file but was not re-checked for this audit.
 
 | Requirement | Evidence | Status |
 | ----------- | -------- | ------ |
-| More than one model and tool, each with a role | The session transcript records one model for all 1,749 responses: **Claude Opus 5.5** (`claude-opus-5-5`) in the Claude Code desktop app. The author plans to use **Antigravity** to upload to GitHub. | **Gap.** Only one model is evidenced. Planned: a second model as an independent reviewer at chosen checkpoints (see [the review prompt](ai/second-model-review-prompt.md)), plus any other tools the author actually used, once named. |
+| More than one model and tool, each with a role | The session transcript records one model for all 1,749 of its assistant entries (replies, tool calls and reasoning steps): **Claude Opus 5.5** (`claude-opus-5-5`) in the Claude Code desktop app. The author plans to use **Antigravity** to upload to GitHub. | **Gap.** Only one model is evidenced. Planned: a second model as an independent reviewer at chosen checkpoints (see [the review prompt](ai/second-model-review-prompt.md)), plus any other tools the author actually used, once named. |
 
 ### 1C. AI across the six SDLC areas
 
@@ -160,21 +160,23 @@ natural follow-up. This is the author's decision.
 
 ## Final check
 
-Re-checked on 2026-11-12 after the improvement was built. **Done** means the evidence is in
-this folder; **Author** means it depends on something only the author can supply.
+Re-checked on 2026-11-12 after the improvement was built, and again on 2026-12-04 (UTC)
+after the second-model review's follow-ups ([implementation log, iteration 4](implementation-log.md#iteration-4-follow-ups-from-the-second-model-review)).
+**Done** means the evidence is in this folder; **Author** means it depends on something only
+the author can supply.
 
 | Brief requirement | Evidence | Status |
 | ----------------- | -------- | ------ |
-| A complete, functional application | The application; 627 backend, 229 frontend, 4 browser and 40 pipeline tests passing ([testing](testing.md)) | Done |
+| A complete, functional application | The application; 628 backend, 229 frontend, 4 browser and 40 pipeline tests passing on 2026-12-04, with `alembic check`, pyflakes, pip-audit and `npm audit` clean ([testing](testing.md)) | Done |
 | Prompt, context, spec and loop engineering, model selection | [Master specification](ai/master-specification.md), [CLAUDE.md](../CLAUDE.md), phase prompts in the [prompt log](ai/prompt-log.md), README section 4 | Done |
-| More than one AI model and tool, with roles | Claude Code (`Claude Opus 5.5`) for building and Antigravity (`Gemini 4 Hydrogen`) for independent code review and submission audit ([review response](ai/second-model-code-review-response.md)) | Done (capture screenshot `19-second-model-code-review.png`) |
+| More than one AI model and tool, with roles | Claude Code (`Claude Opus 5.5`) for building and Antigravity (`Gemini 4 Hydrogen`) for independent code review and submission audit ([review response](ai/second-model-code-review-response.md)); its follow-ups acted on or declined with reasons in the [implementation log](implementation-log.md#iteration-4-follow-ups-from-the-second-model-review) | Done (capture screenshot `21-second-model-code-review.png`) |
 | 1. Planning | [Project plan](project-plan.md) | Done |
 | 2. Requirements: functional, non-functional, personas, user stories | [Requirements](requirements.md) | Done |
 | 3. System and UI design, decisions | [Architecture](architecture.md), [UI design](ui-design.md), [database](database-design.md), [security](security.md) | Done |
 | 4. Implementation over iterations | [Implementation log](implementation-log.md); the ten phases in the [prompt log](ai/prompt-log.md) | Done |
 | 5. Testing strategy, tests, verification | [Testing](testing.md): strategy, results, defects, manual steps | Done |
 | 6. Documentation | README and `docs/` | Done |
-| Screenshots of all prompts | 19 prompts listed with file names in the [evidence index](../screenshots/README.md) | **Author:** capture them from the Claude Code app |
+| Screenshots of all prompts | 23 prompt entries listed with file names in the [evidence index](../screenshots/README.md): 22 in Claude Code, 1 in Antigravity (two messages) | **Author:** capture them from the Claude Code app and Antigravity |
 | Iterations, useful results, AI mistakes, corrections | [AI interaction log](ai/ai-interaction-log.md), [implementation log](implementation-log.md) | Done; author may add their own |
 | `/screenshots` folder, organized and named | `planning/`, `ai-interactions/`, `application/` (20 real screens), `development/` | Done for the application; **Author** for the conversations |
 | README: Project Overview, Architecture Summary | README sections 1 and 2 | Done |

@@ -19,7 +19,11 @@ numbers refer to the [prompt log](prompt-log.md). Entries are added as the work 
 | 2026-11-12 | Extracted the shared demand rule before building on it, so the notified customers and the farmer's demand totals come from one query | Removed a way for two features to disagree; 54 existing tests confirmed nothing changed |
 | 2026-11-12 | Broke the new code on purpose: without the notification 6 tests failed; without the crop match 2 failed | Showed the new tests test something |
 | 2026-11-12 | `npm audit` found a high-severity advisory in `undici`; the agent traced it to the test-only `jsdom` and pinned 7.30.1 rather than the week-old 7.30.2 | Fixed a supply-chain finding without taking an untested release |
-| 2026-12-03 (prompt 20) | Antigravity (`Gemini 4 Hydrogen`) audited `C:\Users\laksh\agriculture` against the course brief and executed the [second-model code review](second-model-code-review-response.md) | Verified readiness gaps (missing prompt screenshots, unwritten reflection, uncommitted changes, unrun second-model review) and identified two subtle follow-ups: `GrowOffersPage` defaulting to a 25-mile radius after a wider-radius request notification, and `ST_DWithin` using a per-row radius expression |
+| 2026-12-03 (prompt 22) | Antigravity (`Gemini 4 Hydrogen`) audited `C:\Users\laksh\agriculture` against the course brief and executed the [second-model code review](second-model-code-review-response.md) | Verified readiness gaps (missing prompt screenshots, unwritten reflection, uncommitted changes, unrun second-model review) and identified two subtle follow-ups: `GrowOffersPage` defaulting to a 25-mile radius after a wider-radius request notification, and `ST_DWithin` using a per-row radius expression |
+| 2026-12-03 (prompt 23) | The baseline `npm audit` found two high-severity `react-router` advisories published since 2026-11-12. The agent upgraded to 8.5.1, the first fixed release (five weeks old), rather than the nine-day-old 8.5.3 | The audit gate passes again without taking the newest release on trust |
+| 2026-12-03 (prompt 23) | Wrote the COMPLETED-offer test the review asked for, then counted `COMPLETED` as active on purpose: the new test, and only it, failed | Confirmed the test guards the exact rule it is about |
+| 2026-12-04 (prompt 23) | Before adding the review's partial index, the agent measured it on 200,000 generated requests in a rolled-back transaction: 4.7 ms without, 3.5 ms with. An existing partial unique index already covers open requests | Turned the suggestion into a decision backed by numbers: not added, no migration |
+| 2026-12-04 (prompt 23) | Declined the review's link parameters after finding that notifications store no crop or radius. The only alternatives were parsing the message text or a schema change | Kept a "polish" item from becoming a fragile change or an unrequested migration |
 
 ## Where AI made mistakes, failed or misled
 
@@ -44,6 +48,12 @@ numbers refer to the [prompt log](prompt-log.md). Entries are added as the work 
 | 2026-11-12 (prompt 19) | The new recipient query used `distinct()` in a form SQLAlchemy warns against | A warning in the test output | Rewritten; tests re-run with warnings as errors |
 | 2026-11-12 (prompt 19) | Changing the notifications page, the agent left its subtitle saying "News about the crops you committed to", which became false | Looking at the captured screenshots, not the tests | Subtitle rewritten; screenshots retaken |
 | 2026-11-12 (prompt 19) | A manual test step in the testing document said a customer would get a second notice; under the agent's own rule AC-5 they would not | Rereading the step against the requirements | Corrected |
+| 2026-11-12 (prompt 19) | The testing document stated, without measuring, that the recipient query uses the GiST index on the request location. It does not: each request's radius differs, so distance is checked as a filter | The query plan measured on 2026-12-04 (prompt 23) | Corrected, with the measurement |
+| 2026-12-03 (prompt 21) | Another AI tool, not named in the conversation, audited and edited the old copy in `C:\Projects\farm2local`. It reported deliverables as missing that already existed in `C:\Users\laksh\agriculture`, and created template documents with 19 unfilled `[Fill in …]` placeholders | Claude Code checked both folders when the author pasted the exchange | Nothing was copied across; submission stays in `C:\Users\laksh\agriculture` |
+| 2026-12-03 (prompt 22) | The Antigravity review suggested a partial index on open crop requests without noting that the partial unique index `uq_crop_requests_open_customer_crop` already restricts the search to open requests | Measuring both plans (prompt 23) | Index not added; gain about 1 ms |
+| 2026-12-04 (prompt 23) | The first benchmark data gave every request for the tested crop a 5-mile radius and lost rows to the uniqueness rule, so the query found nobody | Reading the output before drawing conclusions | Data regenerated; run repeated |
+| 2026-11-12 (prompts 18–19) | The audit and README counted transcript entries as "responses": "1,749 responses", later "over 1,700". Entries include every tool call and reasoning step. The transcript then held about 550 responses | Recounting the transcript on 2026-12-04 (prompt 23) before updating the figure | Both reworded to say what was counted |
+| 2026-12-04 (prompt 23) | Two drafting errors in this pass's documents: 8.5.3 described as "nine days earlier" than 8.5.1, and the login hash described as used for every wrong password, not only unregistered e-mails | Rereading each claim against its source before finishing | Corrected |
 
 ## Environment problems AI had to work around
 
@@ -53,6 +63,8 @@ numbers refer to the [prompt log](prompt-log.md). Entries are added as the work 
 | Phase 1 (prompt 2) | Port 5432 was taken by another project's database | PostgreSQL published on 5433 |
 | Phase 9 (prompts 10–11) | Docker Desktop crashed on start because of stale socket files | Moved the folders aside without deleting anything; the agent refused Docker's "Reset to factory defaults" because it would delete the development database |
 | 2026-11-12 (prompt 19) | The same Docker crash again | The agent asked before touching anything outside the project; the author approved the same fix. It took two attempts, because Docker recreated the folders during the first failed start |
+| 2026-12-03 (prompt 23) | The same Docker crash, a third time in this log | The agent read Docker's log to confirm the cause, then asked; the author approved. Renaming both folders aside worked on the first attempt |
+| 2026-12-03 (prompt 23) | `pyflakes` and `pip-audit`, named in the prompt, are not installed in the backend image | Reported the exact failure (exit 127) and ran both in a throwaway container from the same image, without changing the image or the requirements |
 
 ## Where the author directed, questioned or corrected AI
 
@@ -64,5 +76,8 @@ numbers refer to the [prompt log](prompt-log.md). Entries are added as the work 
 | 2026-11-11 (prompts 16–17) | Interrupted the first assignment prompt and rewrote it: all work local, no Git commands, the author uploads with Antigravity, and the author chooses the scope |
 | 2026-11-12 (prompt 19) | Chose Option A, notifying requesters, from the two improvements in the [assignment audit](../assignment-audit.md). The second-model review of the options had not been run yet |
 | 2026-11-12 | Approved repairing Docker again, when asked, instead of the agent proceeding on its own |
+| 2026-12-03 (prompt 21) | Asked for every trace of Claude to be removed from the project files, README and commit metadata. The agent declined for the documentation, since it records which tools built the project. It noted that the source code has no such mention, and that commit messages are the author's |
+| 2026-12-03 (prompt 22) | Ran the independent code review in a second tool, Antigravity with Gemini 4 Hydrogen, and brought its follow-ups back to Claude Code |
+| 2026-12-03 (prompt 23) | Set the rules for the final pass: baseline before edits, no artificial data, test databases only, stop before touching anything outside the folder, README section 5 left to the author. Approved the Docker repair when asked |
 
 *The author's own account of decisions not visible in the transcript belongs here too.*

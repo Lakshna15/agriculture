@@ -84,7 +84,7 @@ Details: [architecture](docs/architecture.md), [security](docs/security.md),
 
 | Model or tool | Role | Evidence |
 | ------------- | ---- | -------- |
-| **Claude Code** (desktop app) with **Claude Opus 5.5** (`claude-opus-5-5`) | Primary implementing engineer for all ten build phases and the assignment improvement: planning documents, requirements, design, code, tests, test runs, security review, documentation, and screenshot automation. Worked from the author's [master specification](docs/ai/master-specification.md) and [CLAUDE.md](CLAUDE.md). Over 1,700 responses recorded from 2026-10-06 to 2026-11-12; [prompt log](docs/ai/prompt-log.md) |
+| **Claude Code** (desktop app) with **Claude Opus 5.5** (`claude-opus-5-5`) | Primary implementing engineer for all ten build phases, the assignment improvement and the review follow-ups: planning documents, requirements, design, code, tests, test runs, security review, documentation, and screenshot automation. Worked from the author's [master specification](docs/ai/master-specification.md) and [CLAUDE.md](CLAUDE.md). More than 700 responses, making more than 1,300 tool calls, recorded from 2026-10-06 to 2026-12-04; [prompt log](docs/ai/prompt-log.md) |
 | Claude Code's permission checks | Blocked the agent from renaming a Docker system folder until the author approved; the agent also asks before any change outside the project | [AI interaction log](docs/ai/ai-interaction-log.md) |
 | **Antigravity** with **Gemini 4 Hydrogen** | Independent second-model reviewer and submission auditor: audited the repository against the course brief and performed the critical code review of the Grow-On-Demand notification change (`docs/ai/second-model-code-review-prompt.md`) | [Second-model review](docs/ai/second-model-code-review-response.md), [AI interaction log](docs/ai/ai-interaction-log.md) |
 
@@ -118,8 +118,10 @@ Drawn from the project record in the [AI interaction log](docs/ai/ai-interaction
   longer supports.
 - **Confident but wrong statements in documentation:** three false claims in the Phase 10
   drafts, two wrong test citations in the requirements, a wrong daylight-saving date, and a
-  manual test step that contradicted its own acceptance criteria. All were caught by
-  checking each claim against the code before finishing.
+  manual test step that contradicted its own acceptance criteria. These were caught by
+  checking each claim against the code before finishing. Two were not: a query was said to
+  use a spatial index it does not use, and transcript entries were counted as responses.
+  Both stood for three weeks, until the query plan was measured and the transcript recounted.
 - **Tests that test too little.** One concurrency test passed with the lock removed.
 - **Blind spots outside the tests.** Changing the notifications page, it left a subtitle
   that became false; only looking at the screenshots caught it.
@@ -293,8 +295,8 @@ Optional, set in the shell when needed: `API_PROXY_TARGET` (where the dev server
 | Pipeline | `docker compose --profile pipeline run --rm pipeline python -m pytest` | Storage, validation, the DAG, and an end-to-end pipeline run |
 | Screenshots | `cd frontend && npm run screenshots` | Drives the real application and saves every screen to `screenshots/application/` |
 
-Final results on 2026-11-12: **627 backend, 229 frontend, 4 browser and 40 pipeline tests
-passed**. The strategy, exact commands, defects found and what was not verified are in
+Final results on 2026-12-04 (UTC): **628 backend, 229 frontend, 4 browser and 40 pipeline
+tests passed**. The strategy, exact commands, defects found and what was not verified are in
 [docs/testing.md](docs/testing.md).
 
 - The backend suite builds its own `<POSTGRES_DB>_test` database from the migrations and

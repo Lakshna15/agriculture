@@ -3,7 +3,8 @@
 How the assignment improvement was built, one iteration at a time. The feature tells
 customers when a farmer creates a grow offer that answers their crop request; the
 requirements are FR-30 to FR-34 and AC-1 to AC-11 in [requirements.md](requirements.md).
-All work was done on 2026-11-12 with Claude Code (Claude Opus 5.5) in
+Iterations 0 to 3 were done on 2026-11-12, and iteration 4, after the second-model review,
+on 2026-12-03 and 2026-12-04 (UTC). All of it was done with Claude Code (Claude Opus 5.5) in
 `C:\Users\laksh\agriculture`; no Git commands were run.
 
 The ten phases that built the application before this are summarized in the
@@ -91,3 +92,72 @@ The ten phases that built the application before this are summarized in the
 | Check | `npx playwright test` |
 | Observed | 4 passed. The customer sees "Notifications, 1 unread", the new message, follows **Browse grow offers**, joins, then sees 2 and later 3 unread |
 | Next | Full validation, documentation and screenshots |
+
+## Iteration 4: follow-ups from the second-model review
+
+Prompt 23 in the [prompt log](ai/prompt-log.md), sent 2026-12-03 23:52 UTC. It asked for a
+verification pass, a scan for artificial data, and only the safe follow-ups from the
+[Antigravity code review](ai/second-model-code-review-response.md).
+
+### Baseline
+
+| | |
+| - | - |
+| Problem on the way | Docker Desktop crashed on start with the same stale-socket fault: it could not rename `sailor-ingest.sock` in `%LOCALAPPDATA%\Docker\run`. The agent asked first, because the fix is outside the project. With the author's approval, `run` and `docker-secrets-engine` were renamed to `…-stale-2026-12-03`, with nothing deleted, and Docker started on the first attempt |
+| Observed | Everything passed except `npm audit`: 627 backend, 229 frontend, 4 browser and 40 pipeline tests; `alembic check` clean; pyflakes clean; pip-audit found nothing. `pyflakes` and `pip-audit` are not installed in the backend image (exit 127), so they ran in a throwaway container, as on 2026-11-12 (command below) |
+| Baseline failure | `npm audit`: 1 high-severity package, `react-router` 8.4.0, with two advisories published since 2026-11-12 (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj), both fixed in 8.5.1 |
+| Fix | `npm install react-router@8.5.1 --save`. 8.5.1 was published on 2026-10-27; it was chosen over the newest, 8.5.3 (2026-11-24), by the same rule as the `undici` pin. `package.json` and `package-lock.json` changed, and only for `react-router` and its optional type peers. Then `npm audit` found 0 vulnerabilities; vitest 229 passed; the build succeeded |
+
+The throwaway-container command for the static and supply-chain checks:
+
+```bash
+docker compose run --rm -T --no-deps backend sh -c 'pip install --quiet --disable-pip-version-check pyflakes==3.4.0 pip-audit==2.9.0 >/dev/null 2>&1; python -m pyflakes app tests scripts alembic; echo "pyflakes EXIT=$?"; pip-audit -r requirements-dev.txt --progress-spinner off 2>&1; echo "pip-audit EXIT=$?"'
+```
+
+### Artificial-data scan
+
+| | |
+| - | - |
+| Where | `backend/app`, `frontend/src` (excluding `*.test.*` and `src/test/`), `data-pipeline` (excluding `tests/`) |
+| How | Searches for demo, mock, fake, dummy, sample, seed, lorem, placeholder and fixture; hard-coded e-mail addresses, prices, coordinates and the names used by the tests; `INSERT` statements; and data files (CSV, Parquet, DuckDB) |
+| Found | No demo or sample records in the running application, and no seed scripts. The matches are: input placeholders such as `Select a unit` and `Tomatoes, eggs, honey…`; option labels in `frontend/src/data/` (US states, units, categories, seasons, statuses, crop stages; `DEFAULT_SEARCH_RADIUS_MILES = 25`); the hash `services/auth.py` checks a login for an unregistered e-mail against, so the response time does not reveal which e-mails are registered; and two dbt unit tests in `data-pipeline/dbt/models/marts/_marts.yml` with input rows (one names `Green Acres`), which dbt substitutes only while testing and never writes to the warehouse. `data-pipeline/data/raw` and `warehouse` hold only `.gitkeep` and are git-ignored |
+| Configuration | Compose, the backend (`pydantic-settings` reading `.env`) and the pipeline (environment variables) take every setting from `.env`; nothing in the code holds a secret. The real signing key appears only in `.env`. The local database password in `.env` is the example's `change_me_local_only`, which `.env.example` and the README also show |
+| Personal paths | No personal path in code. The documents name `C:\Users\laksh\agriculture` (the assignment audit, this log, the interaction log, the prompt log and the evidence index), and the verbatim master specification names `C:\Projects\farm2local`. Left for the author to decide |
+
+### The COMPLETED-offer test
+
+| | |
+| - | - |
+| Intended | The review's missing case: a customer whose earlier commitment was to an offer that has since been harvested (`COMPLETED`) is no longer covered, so their new open request for the crop is answered |
+| Files | `backend/tests/test_grow_offer_available_notifications.py`: `test_ac5_a_customer_whose_earlier_offer_was_completed_is_told_about_their_new_request`. Their first request is cancelled, their commitment is to another farm's completed offer, and their new request is open |
+| Check | `docker compose exec backend pytest -W error::sqlalchemy.exc.SAWarning tests/test_grow_offer_available_notifications.py` |
+| Observed | 14 passed (13 + 1). No application code changed: `COMPLETED` was already outside `ACTIVE_GROW_OFFER_STATUSES` |
+| Fault | Added `GrowOfferStatus.COMPLETED` to `ACTIVE_GROW_OFFER_STATUSES`: **1 failed** (the new test), 13 passed. File restored byte-for-byte; 14 passed |
+
+### Decision: no query parameters on the "Browse grow offers" link
+
+| | |
+| - | - |
+| Review point | After the notification, the grow-offer search opens with an empty crop and a 25-mile radius, which can hide an offer from a customer who asked within 50 or 100 miles |
+| Finding | A notification stores only its type, message, read flag and time (`NotificationRead`). The link has no crop or radius to pass on |
+| Options | Reading the crop back out of the message would silently break if the wording changed. Storing the offer or crop on the notification is a schema change: a migration, a change to the API's response, and a new frontend type. Reading parameters in `GrowOffersPage` alone would be unused code |
+| Decision | Not done: no clean, non-breaking version exists within this pass. The limitation stands as the review describes it. A follow-up would add a nullable `grow_offer_id` to notifications and link with `?crop=` and the customer's own radius, never their coordinates |
+
+### Decision: no partial index on open crop requests
+
+| | |
+| - | - |
+| Review point | A partial index on `crop_requests(crop_name) WHERE status = 'OPEN'`, checked with `EXPLAIN ANALYZE` |
+| Measured | On `farm2local_e2e`, inside one transaction that was rolled back: 50,000 generated customers and 200,000 crop requests, of which 60,003 were open and 1,000 were open for Bok Choy. 94 of those requests could reach the farm. Then `EXPLAIN (ANALYZE, BUFFERS)` of the exact recipient query SQLAlchemy generates, run once after a warm-up, without and then with the index. After the rollback there were 3 requests, no generated customers and no benchmark index |
+| Observed | **Without the index:** 4.7 ms. The existing partial unique index `uq_crop_requests_open_customer_crop` (`customer_id, crop_name` where open) already restricts the search to open requests. **With it:** 3.5 ms, and 448 kB beside the 2,760 kB `crop_name` index. Both plans apply the distance check as a filter. The GiST index is not used, because each request has its own radius |
+| Decision | Not added. About 1 ms when a farmer creates an offer does not justify a migration and an index updated on every crop-request write. Revisit with `EXPLAIN ANALYZE` on real data |
+| Correction | The same measurement showed that a "Not verified" note in [testing.md](testing.md) was wrong: it said the recipient query uses the GiST index. Corrected |
+| Mistake on the way | In the first benchmark run, every Bok Choy request got a 5-mile radius and requests were dropped by the uniqueness rule, so the query found no one. That was caught by reading the output; the data was regenerated and the run repeated |
+
+### Final checks
+
+| | |
+| - | - |
+| When | Started 2026-12-04 00:09 UTC, after the last code and dependency change |
+| Observed | `alembic upgrade head` at `f3b8d2a91c47 (head)`; `alembic check`: no new upgrade operations; `pytest -W error::sqlalchemy.exc.SAWarning`: **628 passed**; pyflakes clean; pip-audit: no known vulnerabilities; vitest: **229 passed** in 19 files; build succeeded; `npm audit`: **0 vulnerabilities**; Playwright: **4 passed**; pipeline on `farm2local_e2e`: **40 passed** |
+| Screenshots | Not retaken: no UI code changed, and the browser tests ran every flow with `react-router` 8.5.1 |

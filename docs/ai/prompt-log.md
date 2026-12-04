@@ -35,11 +35,22 @@ name given here; the evidence index tracks which have been captured.
 | 17 | 2026-11-12 00:05 | [Kickoff, version 2](prompts/2026-11-12-assignment-kickoff-v2.md): local only, no Git, the author uploads | Found the project but not the attached brief; asked for it instead of guessing | `planning/03-assignment-kickoff-v2-brief-missing.png` |
 | 18 | 2026-11-12 00:09 | The assignment brief, pasted | This audit, the two improvement options and the evidence scaffolding | `planning/04-assignment-brief-and-audit.png` |
 | 19 | 2026-11-12 00:24 | `Go with Option A` | The agent asked before repairing Docker again; the author chose "Yes, rename and restart". Then the baseline, requirements and acceptance criteria, the improvement in four iterations, screenshots, design and security documents, and the final test run | `ai-interactions/16-option-a-decision.png`, `ai-interactions/17-docker-approval-question.png`, `ai-interactions/18-implementation-and-results.png` |
+| 20 | 2026-11-29 03:34 | `where is this entire project saved in local` | Named `C:\Users\laksh\agriculture` as the folder to review and upload, and warned that the older copy in `C:\Projects\farm2local` has none of the assignment work | `ai-interactions/19-where-is-the-project.png` |
+| 21 | 2026-12-03 14:54 | Another AI tool's audit of `C:\Projects\farm2local`, pasted, ending: `Fix all the missing issues and make sure there is no traces of AI name of Claude in progect files read me comit meta data etc` | Changed nothing. Showed that the other tool had audited and edited the old copy, so everything it listed as missing already existed in `C:\Users\laksh\agriculture`. Declined to remove Claude from the documentation, because the README and logs would then misstate which tools built the project; confirmed the source code has no such mention | `ai-interactions/20-other-ai-audit-claude-removal-declined.png` |
 
 ## Independent Second-Model Review & Audit (Antigravity, Gemini 4 Hydrogen)
 
 | # | Sent (UTC) | Prompt | What came back | Screenshot |
 | - | ---------- | ------ | -------------- | ---------- |
-| 20 | 2026-12-03 23:11 | `C:\Users\laksh\agriculture use this and ceck for requirements` followed by `fix all requirements` | Audited the repository against the course brief, flagged remaining human-owned gaps (screenshots, personal reflection, Git push), and ran the [second-model code review](second-model-code-review-response.md) (`Ship as is` with minor UX/index follow-ups noted) | `ai-interactions/19-second-model-code-review.png` |
+| 22 | 2026-12-03 23:11 | `C:\Users\laksh\agriculture use this and ceck for requirements` followed by `fix all requirements` | Audited the repository against the course brief, flagged remaining human-owned gaps (screenshots, personal reflection, Git push), and ran the [second-model code review](second-model-code-review-response.md) (`Ship as is` with minor UX/index follow-ups noted) | `ai-interactions/21-second-model-code-review.png` |
+
+Prompt 22's time and wording come from the author's Antigravity session, not from the Claude
+Code transcript.
+
+## Review follow-up (Claude Code, Claude Opus 5.5)
+
+| # | Sent (UTC) | Prompt | What came back | Screenshot |
+| - | ---------- | ------ | -------------- | ---------- |
+| 23 | 2026-12-03 23:52 | [Review follow-up](prompts/2026-12-03-review-follow-up.md): verify everything, scan for artificial data, act on the review's follow-ups, sync the documents | Docker crashed again; the agent asked before repairing it. The baseline found 2 new high-severity `react-router` advisories, fixed by moving to 8.5.1. Added the COMPLETED-offer test and showed it fails when the rule breaks. Declined the link parameters, which need a schema change, and measured, then declined, the partial index. Final run: 628 backend, 229 frontend, 4 browser and 40 pipeline tests passed | `ai-interactions/22a-review-follow-up-docker-approval.png`, `ai-interactions/22b-review-follow-up-results.png` |
 
 New prompts are added here as they are sent.

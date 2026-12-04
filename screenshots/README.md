@@ -48,8 +48,11 @@ the start and the final summary.
 | `ai-interactions/16-option-a-decision.png` | The author's `Go with Option A` | Prompt 19, [implementation log](../docs/implementation-log.md) | To capture |
 | `ai-interactions/17-docker-approval-question.png` | The agent asking before repairing Docker, and the author's answer | Prompt 19, [interaction log](../docs/ai/ai-interaction-log.md) | To capture |
 | `ai-interactions/18-implementation-and-results.png` | The agent's report: iterations, test results, defects found | Prompt 19, [testing](../docs/testing.md) | To capture |
-| `ai-interactions/19-second-model-code-review.png` | Antigravity (`Gemini 4 Hydrogen`) running the code review and audit of `C:\Users\laksh\agriculture` | [Code review prompt](../docs/ai/second-model-code-review-prompt.md), [review response](../docs/ai/second-model-code-review-response.md) | To capture from Antigravity chat |
-| `ai-interactions/20-code-review-follow-up.png` | Optional follow-up if changes are taken back to Claude Code | Interaction log | Optional |
+| `ai-interactions/19-where-is-the-project.png` | `where is this entire project saved in local` and the answer naming this folder | Prompt 20 | To capture |
+| `ai-interactions/20-other-ai-audit-claude-removal-declined.png` | The other tool's audit of the old copy, pasted, and the agent declining to remove Claude from the documentation | Prompt 21, [interaction log](../docs/ai/ai-interaction-log.md) | To capture |
+| `ai-interactions/21-second-model-code-review.png` | Antigravity (`Gemini 4 Hydrogen`) running the code review and audit of `C:\Users\laksh\agriculture` | Prompt 22, [code review prompt](../docs/ai/second-model-code-review-prompt.md), [review response](../docs/ai/second-model-code-review-response.md) | To capture from Antigravity chat |
+| `ai-interactions/22a-review-follow-up-docker-approval.png` | The review follow-up prompt, and the agent asking before repairing Docker | Prompt 23, [the prompt](../docs/ai/prompts/2026-12-03-review-follow-up.md) | To capture |
+| `ai-interactions/22b-review-follow-up-results.png` | The agent's final report: commands, results, decisions on the review's follow-ups | Prompt 23, [implementation log](../docs/implementation-log.md), [testing](../docs/testing.md) | To capture |
 
 ## Application
 
@@ -86,3 +89,4 @@ They show the final version, including the assignment improvement.
 | ---- | ----- | ------ |
 | `development/01-fault-injection-tests-fail.png` | The conversation showing the new tests failing when the code was broken on purpose (6 and 2 failures), then passing | To capture from the conversation |
 | `development/02-notifications-subtitle-defect.png` | The conversation showing the first screenshot with the outdated subtitle, before the fix | To capture from the conversation |
+| `development/03-completed-offer-test-fails.png` | The conversation showing the new COMPLETED-offer test failing when `COMPLETED` is counted as active (1 failed, 13 passed), then passing | To capture from the conversation |
