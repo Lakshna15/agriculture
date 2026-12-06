@@ -2,7 +2,7 @@
 
 What happened when working with AI on Farm2Local: where it helped, where it was wrong, and
 where the author steered it. Entries come from the Claude Code session transcript and the
-author's two Antigravity conversations; prompt numbers (1 to 31, A1 to A7, B1 to B13) refer
+author's two Antigravity conversations; prompt numbers (1 to 42, A1 to A7, B1 to B13) refer
 to the [prompt log](prompt-log.md). Entries are added as the work continues.
 
 ## Where AI produced useful results
@@ -86,5 +86,7 @@ to the [prompt log](prompt-log.md). Entries are added as the work continues.
 | 2026-12-03 (B3, prompt 23) | Had Antigravity draft the review follow-up prompt, then sent it to Claude Code. It set the rules for the final pass: baseline before edits, no artificial data, test databases only, stop before touching anything outside the folder, README section 5 left to the author. Approved the Docker repair when asked |
 | 2026-12-04 (B7–B9) | Asked Antigravity to write the Engineering Reflection. It drafted README section 5 from the project's logs; the author asked for the em dashes to be removed, approved the result, and Antigravity wrote it into the README. Earlier (A4) Antigravity had said the section was for the author to write in their own words, and the prompt 23 it drafted said the same |
 | 2026-12-04 (B10, prompt 24) | Had Antigravity draft the final-checks prompt, then sent it to Claude Code |
+| 2026-12-06 (prompts 38–40) | Asked Claude Code to write section 5 so that it would not read as AI-written; the agent declined. The author then wrote the four answers, had them fact-checked, corrected the two errors found (the specification already defined the phases; Claude Code, not the author, spotted the stale subtitle), and the text replaced Antigravity's draft in README section 5 |
+| 2026-12-06 (prompt 41) | Approved the same Docker repair a fourth time, when asked: the socket folders were renamed to `…-stale-2026-12-06`, nothing deleted |
 
 *The author's own account of decisions not visible in the transcript belongs here too.*

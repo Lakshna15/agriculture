@@ -1,8 +1,8 @@
 # Testing
 
-How Farm2Local is tested, the results of the final runs on 2026-11-12 and, after the
-second-model review, on 2026-12-04, the defects testing found, and steps for checking the
-assignment improvement by hand.
+How Farm2Local is tested, the results of the final runs on 2026-11-12, after the
+second-model review on 2026-12-04, and for the final check on 2026-12-06, the defects testing
+found, and steps for checking the assignment improvement by hand.
 
 ## Strategy
 
@@ -67,6 +67,23 @@ the final run started at 2026-12-04 00:09 UTC, after the last code and dependenc
 
 The added backend test is the COMPLETED-offer case below; nothing else changed in the suites.
 The UI code did not change, so the screenshots were not retaken.
+
+## Re-run for the final check (2026-12-06 UTC)
+
+Run with Claude Code for prompt 42 in the [prompt log](ai/prompt-log.md). No application code
+or dependency had changed since 2026-12-04; earlier the same day the three fault-injection
+checks were run again and reverted ([implementation log](implementation-log.md#rerun-of-the-fault-injection-checks-2026-12-06)).
+
+| Command | Result |
+| ------- | ------ |
+| `docker compose exec backend pytest` | **628 passed** |
+| `docker compose exec backend alembic check` | No new upgrade operations detected |
+| `cd frontend && npx vitest run` | **229 passed** in 19 files |
+| `cd frontend && npm run build` | Built |
+| `cd frontend && npx playwright test` | **4 passed** |
+| `cd frontend && npm audit` | **0 vulnerabilities** |
+
+Not re-run: the pipeline tests (40 passed on 2026-12-04), pyflakes and pip-audit.
 
 ## Tests for the assignment improvement
 

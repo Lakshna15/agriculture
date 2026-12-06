@@ -161,3 +161,42 @@ docker compose run --rm -T --no-deps backend sh -c 'pip install --quiet --disabl
 | When | Started 2026-12-04 00:09 UTC, after the last code and dependency change |
 | Observed | `alembic upgrade head` at `f3b8d2a91c47 (head)`; `alembic check`: no new upgrade operations; `pytest -W error::sqlalchemy.exc.SAWarning`: **628 passed**; pyflakes clean; pip-audit: no known vulnerabilities; vitest: **229 passed** in 19 files; build succeeded; `npm audit`: **0 vulnerabilities**; Playwright: **4 passed**; pipeline on `farm2local_e2e`: **40 passed** |
 | Screenshots | Not retaken: no UI code changed, and the browser tests ran every flow with `react-router` 8.5.1 |
+
+## Rerun of the fault-injection checks, 2026-12-06
+
+Prompt 41 in the [prompt log](ai/prompt-log.md), sent 2026-12-06 03:31 UTC. Three faults were
+injected again, one at a time, so the author could screenshot each test run failing and then
+passing. Each file was copied to `/tmp` in the backend container, changed with `sed`, and
+copied back; no application code was left changed.
+
+| | |
+| - | - |
+| Problem on the way | Docker Desktop crashed on start with the same stale-socket fault (`sailor-ingest.sock`). With the author's approval, `run` and `docker-secrets-engine` in `%LOCALAPPDATA%` were renamed to `…-stale-2026-12-06`, with nothing deleted, and Docker started on the first attempt |
+| Baseline | `test_grow_offer_available_notifications.py` and `test_reservation_concurrency.py`: 17 passed |
+| Fault A | Removed `.with_for_update()` from `lock_product`: **1 failed**, 2 passed. Both customers reserved the last units (`['reserved', 'reserved']`) |
+| Fault B | Commented out the `notify_customers` call in `create_grow_offer`: **7 failed**, 7 passed. On 2026-11-12 the same fault failed 6; the seventh is the `COMPLETED`-offer test added since |
+| Fault C | Added `GrowOfferStatus.COMPLETED` to `ACTIVE_GROW_OFFER_STATUSES`: **1 failed** (the `COMPLETED`-offer test), 13 passed |
+| Restored | After each fault the file's SHA-256 matched its value before the change, checked in the container and again from Windows; the tests passed (3, 14, 14) |
+| Final | `pytest`: **628 passed**; `alembic check`: no new upgrade operations |
+
+The commands, run from PowerShell with the containers up. Each line backs up the file, injects the
+fault, shows the changed code, runs the tests, restores the file, prints its hash and runs the
+tests again:
+
+Fault B, the notification call (screenshot 01):
+
+```powershell
+Set-Location C:\Users\laksh\agriculture; docker compose exec -T backend cp app/services/grow_offers.py /tmp/grow_offers.py.bak; docker compose exec -T backend sed -i '/^    notify_customers($/,/^    )$/s/^/#/' app/services/grow_offers.py; docker compose exec -T backend grep -n -A5 '^#    notify_customers(' app/services/grow_offers.py; docker compose exec -T backend pytest tests/test_grow_offer_available_notifications.py -q --tb=line --color=yes; docker compose exec -T backend cp /tmp/grow_offers.py.bak app/services/grow_offers.py; docker compose exec -T backend sha256sum app/services/grow_offers.py; docker compose exec -T backend pytest tests/test_grow_offer_available_notifications.py -q --tb=line --color=yes
+```
+
+Fault C, `COMPLETED` counted as active (screenshot 03):
+
+```powershell
+Set-Location C:\Users\laksh\agriculture; docker compose exec -T backend cp app/services/crop_requests.py /tmp/crop_requests.py.bak; docker compose exec -T backend sed -i '/^ACTIVE_GROW_OFFER_STATUSES/,/^)/s/^    GrowOfferStatus.READY,$/&\n    GrowOfferStatus.COMPLETED,/' app/services/crop_requests.py; docker compose exec -T backend sed -n '/^ACTIVE_GROW_OFFER_STATUSES/,/^)/p' app/services/crop_requests.py; docker compose exec -T backend pytest tests/test_grow_offer_available_notifications.py -q --tb=line --color=yes; docker compose exec -T backend cp /tmp/crop_requests.py.bak app/services/crop_requests.py; docker compose exec -T backend sha256sum app/services/crop_requests.py; docker compose exec -T backend pytest tests/test_grow_offer_available_notifications.py -q --tb=line --color=yes
+```
+
+Fault A, the row lock (screenshot 04):
+
+```powershell
+Set-Location C:\Users\laksh\agriculture; docker compose exec -T backend cp app/services/products.py /tmp/products.py.bak; docker compose exec -T backend sed -i '/^def lock_product/,/return db.scalar/{/with_for_update/d}' app/services/products.py; docker compose exec -T backend sed -n '/^def lock_product/,/return db.scalar/p' app/services/products.py; docker compose exec -T backend pytest tests/test_reservation_concurrency.py -q --tb=line --color=yes; docker compose exec -T backend cp /tmp/products.py.bak app/services/products.py; docker compose exec -T backend sha256sum app/services/products.py; docker compose exec -T backend pytest tests/test_reservation_concurrency.py -q --tb=line --color=yes
+```

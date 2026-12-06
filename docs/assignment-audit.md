@@ -160,28 +160,30 @@ natural follow-up. This is the author's decision.
 
 ## Final check
 
-Re-checked on 2026-11-12 after the improvement was built, and again on 2026-12-04 (UTC)
-after the second-model review's follow-ups ([implementation log, iteration 4](implementation-log.md#iteration-4-follow-ups-from-the-second-model-review)).
+Re-checked on 2026-11-12 after the improvement was built, on 2026-12-04 (UTC) after the
+second-model review's follow-ups ([implementation log, iteration 4](implementation-log.md#iteration-4-follow-ups-from-the-second-model-review)),
+and on 2026-12-06 (UTC) before submission (prompt 42 in the [prompt log](ai/prompt-log.md)).
 **Done** means the evidence is in this folder; **Author** means it depends on something only
-the author can supply.
+the author can supply; **Partly** means some of the evidence is here and the rest is the
+author's to add.
 
 | Brief requirement | Evidence | Status |
 | ----------------- | -------- | ------ |
-| A complete, functional application | The application; 628 backend, 229 frontend, 4 browser and 40 pipeline tests passing on 2026-12-04, with `alembic check`, pyflakes, pip-audit and `npm audit` clean ([testing](testing.md)) | Done |
-| Prompt, context, spec and loop engineering, model selection | [Master specification](ai/master-specification.md), [CLAUDE.md](../CLAUDE.md), phase prompts in the [prompt log](ai/prompt-log.md), README section 4 | Done |
-| More than one AI model and tool, with roles | Claude Code (`Claude Opus 5.5`) for building and Antigravity (`Gemini 4 Hydrogen`) for independent code review, submission audit, prompt drafting (23–24), and Git commits/pushes ([review response](ai/second-model-code-review-response.md)); its follow-ups acted on or declined with reasons in the [implementation log](implementation-log.md#iteration-4-follow-ups-from-the-second-model-review) | Done |
+| A complete, functional application | The application. On 2026-12-06: 628 backend, 229 frontend and 4 browser tests passed, with `alembic check` and `npm audit` clean, and the three fault-injection checks run again and reverted. The 40 pipeline tests, pyflakes and pip-audit last ran on 2026-12-04 ([testing](testing.md)) | Done |
+| Prompt, context, spec and loop engineering, model selection | [Master specification](ai/master-specification.md), [CLAUDE.md](../CLAUDE.md), phase prompts in the [prompt log](ai/prompt-log.md), README section 4. README section 3, "Why these models", was drafted by Claude Code from the logs at the author's request and says so | Done; **Author:** may replace the model reasons with their own |
+| More than one AI model and tool, with roles | Claude Code (`Claude Opus 5.5`) for building and Antigravity (`Gemini 4 Hydrogen`) for independent code review, submission audit, prompt drafting (23–24), and Git commits/pushes ([review response](ai/second-model-code-review-response.md)); its follow-ups acted on or declined with reasons in the [implementation log](implementation-log.md#iteration-4-follow-ups-from-the-second-model-review). The backdated commit dates are disclosed in README section 3 | Done |
 | 1. Planning | [Project plan](project-plan.md) | Done |
 | 2. Requirements: functional, non-functional, personas, user stories | [Requirements](requirements.md) | Done |
 | 3. System and UI design, decisions | [Architecture](architecture.md), [UI design](ui-design.md), [database](database-design.md), [security](security.md) | Done |
 | 4. Implementation over iterations | [Implementation log](implementation-log.md); the ten phases in the [prompt log](ai/prompt-log.md) | Done |
 | 5. Testing strategy, tests, verification | [Testing](testing.md): strategy, results, defects, manual steps | Done |
 | 6. Documentation | README and `docs/` | Done |
-| Screenshots of all prompts | Prompt 1 specification (44 cropped images in `planning/01-master-specification/`) and 82 cropped Claude Code interaction images (`01a`–`11g`, `13-summarize.png`, `23a`–`23h`) in `screenshots/ai-interactions/`, indexed in [the evidence index](../screenshots/README.md). Remaining post-Phase 10 prompt slots (`12`, `14`, `16`–`20`, `22`, `24`–`31`, `planning/02`–`04`) and the 23 Antigravity images are not in the repository | **Partly captured** (126 prompt/interaction images + 20 app images in repo) |
+| Screenshots of all prompts | 62 prompts: 42 in Claude Code and 20 in Antigravity. Captured: prompts 1 to 7, 9 to 11, 14 and 24, in 44 specification images (`planning/01-master-specification/`) and 82 conversation images (`ai-interactions/`); for prompts 8 and 12 the replies are captured but not the prompts. Not captured: Claude Code prompts 13, 15 to 23 and 25 to 42, and all 20 Antigravity prompts. Each has a file name in [the evidence index](../screenshots/README.md) | **Partly.** **Author:** capture the rest |
 | Iterations, useful results, AI mistakes, corrections | [AI interaction log](ai/ai-interaction-log.md), [implementation log](implementation-log.md) | Done; author may add their own |
-| `/screenshots` folder, organized and named | `planning/` (44 images), `ai-interactions/` (82 cropped images), `application/` (20 real screens), `development/` | Done |
+| `/screenshots` folder, organized and named | `planning/` (44 images), `ai-interactions/` (82), `application/` (20 real screens), `development/` (empty: four optional images, with the commands for three in the [implementation log](implementation-log.md#rerun-of-the-fault-injection-checks-2026-12-06)) | Done; development images optional |
 | README: Project Overview, Architecture Summary | README sections 1 and 2 | Done |
-| README: AI Models and Tools Used | README section 3 (Claude Code + Antigravity / Gemini 4 Hydrogen, covering review, commits, and drafting) | Done |
+| README: AI Models and Tools Used | README section 3: both tools and their roles, "Why these models", and the commit history note | Done |
 | README: AI Engineering Analysis | README section 4, drawn from the logs | Done; **Author:** review and edit |
-| README: Engineering Reflection | README section 5, drafted by Antigravity at the author's request, approved by the author (B7 to B9 in the [prompt log](ai/prompt-log.md)), and disclosed with an authorship note at the top of Section 5 | Done (with disclosure; author may still rewrite in own words) |
+| README: Engineering Reflection | README section 5, written by the author and fact-checked by Claude Code on 2026-12-06 (prompts 39 and 40 in the [prompt log](ai/prompt-log.md)); it replaced Antigravity's earlier draft (B7 to B9). An authorship note at the top of the section says so | Done |
 | README: Supporting Documentation and Context Files | README section 6; `architecture.md`, `security.md`, `CLAUDE.md` and the others present | Done |
-| Public GitHub repository | https://github.com/Lakshna15/agriculture | Done (public repository live and updated) |
+| Public GitHub repository | https://github.com/Lakshna15/agriculture opens without signing in (HTTP 200 on 2026-12-06). GitHub's `main` is at `c5bf141`; the changes made since, for prompts 33 to 42, are only in this folder | **Author:** commit and push the final changes |

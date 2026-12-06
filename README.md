@@ -84,14 +84,39 @@ Details: [architecture](docs/architecture.md), [security](docs/security.md),
 
 | Model or tool | Role | Evidence |
 | ------------- | ---- | -------- |
-| **Claude Code** (desktop app) with **Claude Opus 5.5** (`claude-opus-5-5`) | Primary implementing engineer for all ten build phases, the assignment improvement and the review follow-ups: planning documents, requirements, design, code, tests, test runs, security review, documentation, and screenshot automation. Worked from the author's [master specification](docs/ai/master-specification.md) and [CLAUDE.md](CLAUDE.md). More than 700 responses, making more than 1,300 tool calls, recorded from 2026-10-06 to 2026-12-04; [prompt log](docs/ai/prompt-log.md) |
+| **Claude Code** (desktop app) with **Claude Opus 5.5** (`claude-opus-5-5`) | Primary implementing engineer for all ten build phases, the assignment improvement and the review follow-ups: planning documents, requirements, design, code, tests, test runs, security review, documentation, and screenshot automation. Worked from the author's [master specification](docs/ai/master-specification.md) and [CLAUDE.md](CLAUDE.md). More than 1,100 responses, making more than 1,800 tool calls, recorded from 2026-10-06 to 2026-12-06; [prompt log](docs/ai/prompt-log.md) |
 | Claude Code's permission checks | Blocked the agent from renaming a Docker system folder until the author approved; the agent also asks before any change outside the project | [AI interaction log](docs/ai/ai-interaction-log.md) |
 | **Antigravity** with **Gemini 4 Hydrogen** | Independent second-model reviewer, submission auditor, and repository/workflow assistant: audited the repository against the course brief, performed the critical code review of the Grow-On-Demand notification change (`docs/ai/second-model-code-review-prompt.md`), drafted prompts 23 and 24 plus the initial Section 5 reflection at the author's request, and committed/pushed changes to GitHub when requested (`prompt-log.md`, A3–A7, B1–B13) | [Second-model review](docs/ai/second-model-code-review-response.md), [AI interaction log](docs/ai/ai-interaction-log.md), [Prompt log](docs/ai/prompt-log.md) |
 
-Why one model did the building and a second reviewed it: a single agent working from one specification kept the
-code, tests and documentation consistent over a long project. The cost is that its blind
-spots go unchallenged, which is why a second model (Gemini 4 Hydrogen in Antigravity) was
-used as an independent code reviewer and repository auditor rather than as a second builder.
+### Why these models
+
+*Drafted by Claude Code on 2026-12-06 at the author's request, from the project's logs. It
+states what the evidence shows, not the author's own reasons.*
+
+- **Claude Opus 5.5 for building.** The build needed one agent to hold a 25,465-character
+  specification and its rules (no Git, location privacy, row locks, money as decimals) through
+  ten phases over ten days, and to run its own tests rather than report untested work. In
+  Phase 9, with Docker down, it stopped and said nothing had been tested (prompt 10).
+- **Gemini 4 Hydrogen for review.** A model from another vendor, which had not written the
+  code, is less likely to share the builder's blind spots. Its review found a test the
+  builder's suite lacked, for a customer whose earlier commitment was on a `COMPLETED` offer;
+  that test was added. Its other two suggestions, a pre-filled search link and a partial
+  index, were weighed, the index measured, and both declined with reasons ([implementation log, iteration 4](docs/implementation-log.md#iteration-4-follow-ups-from-the-second-model-review)).
+- **For a smaller or faster model next time.** Short lookups such as `summarize this` and
+  `give final project link`, and mechanical evidence work: link checks, cropping and naming
+  screenshots, and pulling prompt times from the transcript. Their results are easy to check
+  with a script. The larger model would keep the specification-driven building, concurrency,
+  migrations and security review.
+
+### Commit history note
+
+Commits `95de2c3`, `28371a8`, `efffecb` and `3313942` were created on 2026-12-03 and `f677d83`
+on 2026-12-04 (UTC), all by Antigravity at the author's request (B1 and B6 in the
+[prompt log](docs/ai/prompt-log.md#conversation-b-find-and-backdate-local-commits)). Their
+author and committer dates were set earlier to match when the work in them was done: to
+2026-11-12 for the first three, about three weeks before they were made, and to between 17 and 30
+minutes earlier for the other two. Later commits, from `8cd906d` on, carry the dates they were
+made.
 
 ## 4. AI Engineering Analysis
 
@@ -151,28 +176,23 @@ Drawn from the project record in the [AI interaction log](docs/ai/ai-interaction
 
 ## 5. Engineering Reflection
 
-> *Authorship note: This reflection was initially drafted from the project's logs by Antigravity (`Gemini 4 Hydrogen`) at the author's request and reviewed and approved by the author ([prompt log](docs/ai/prompt-log.md), B7–B9).*
+> *Authorship note: The author wrote this section in their own words. Claude Code checked its facts against the specification, the session transcript and the code on 2026-12-06, and the author corrected what it found (prompts 39 and 40 in the [prompt log](docs/ai/prompt-log.md)). It replaces a draft that Antigravity wrote at the author's request (B7 to B9).*
 
-**1. How would you have approached the project without AI?**
+**1. Without AI, how would you have built this?**
 
-Without AI, I would have kept the scope much smaller to fit the time available. I would have focused on the core marketplace (farm profiles, product listings, location search, and basic pickup reservations) rather than building a full ten-phase system with concurrency-safe reservations, Grow-On-Demand matching, Playwright browser tests, and an Airflow/dbt/DuckDB analytics pipeline. I would have built one vertical slice at a time by hand, spent more time reading FastAPI, PostGIS, and Airflow 3 documentation upfront, and likely skipped extras like automated screenshot capture and supply-chain security audits.
+I would have started with one Grow-On-Demand workflow. I’d have designed the PostgreSQL tables, written the FastAPI endpoints, and connected them to a simple React screen. Once I could test that workflow from start to finish, I’d have moved on to notifications and analytics.
 
-**2. What did AI help you accomplish more effectively?**
+**2. What did AI help you do better or faster?**
 
-Starting from a strict 25,465-character specification (`docs/ai/master-specification.md`) let me hold a large multi-layer codebase (React, FastAPI, PostgreSQL/PostGIS, Alembic migrations, and the data pipeline) consistent across ten phases. AI was especially effective at turning engineering rules into concrete safeguards: implementing row locks (`SELECT ... FOR UPDATE`) with two-connection concurrency tests, enforcing customer location privacy in the database with rounded `approximate_location` totals, running a security review that uncovered seven real issues in Phase 8 (plus a leaked signing key in startup errors during Phase 10), and checking dependency advisories carefully instead of blindly taking brand-new releases. Using a second model (Antigravity with Gemini 4 Hydrogen) for an independent code review also surfaced subtle follow-ups, like checking whether a `COMPLETED` offer should leave a customer uncovered and verifying how `GrowOffersPage` handles wider search radii, that the original builder missed.
+The specification already laid out ten phases. I prompted Claude Code one phase at a time, and it wrote the code over ten days, from October 6 through October 15. A second model also reviewed the customer notification for when a farmer offers to grow a requested crop. It identified a gap in the tests for offers marked COMPLETED. Adding that regression test meant future changes would be checked against the completed-offer case too.
 
-**3. What did AI make more difficult, or potentially worse?**
+**3. What did AI make harder or worse?**
 
-AI writes plausible code and documentation much faster than it can be verified, which creates a constant risk of trusting something that looks complete. Several real issues had to be caught through strict verification:
-- In Phase 9, Claude wrote the entire analytics pipeline while Docker Desktop was down and nothing could execute; I had to reject an untested delivery (`"fix all the bugs"`) and force it to run and fix Airflow 3's `@daily` timetable semantics and a removed `DagBag` API.
-- One early concurrency test still passed even when its row lock was removed, proving nothing until fault injection was added.
-- Documentation repeatedly drifted from reality until audited against code and measurements, such as claiming the API returned `400`, listing a wrong daylight-saving date, leaving an outdated subtitle on `NotificationsPage` that only reviewing screenshots caught, counting transcript entries as "over 1,700 responses" when there were actually over 700, and claiming in `testing.md` that a query used a GiST index before `EXPLAIN ANALYZE` disproved it.
+Using two agents made it harder for me to tell which changes were in my working copy. Antigravity audited and edited a different copy of Farm2Local. When I pasted its findings into Claude Code, Claude Code confirmed that none of Antigravity’s edits were in my copy. Every feature Antigravity had reported as missing was already there. I spent time checking findings that didn’t apply to the version I was building.
 
-Having strict boundaries (no Git operations by the coding agent, no edits outside the repository without approval such as renaming stale Docker socket folders, and stopping an early assignment prompt that mixed planning with repository changes) was necessary to stay in control.
+**4. What did you learn about building software with AI?**
 
-**4. What did you learn about engineering software with AI?**
-
-The biggest lesson is that AI does not replace software engineering discipline; it makes verification, specifications, and boundaries more important. Short, vague prompts (like `"next phase"` after the spec ended) produced ambiguity, whereas clear constraints, reversible migrations, fault-injection testing ("prove the test can fail"), and independent second-model code review kept quality high. AI accelerates implementation, but the human engineer still has to decide scope (such as choosing Option A over Option B for Grow-On-Demand notifications), demand evidence before accepting "done," and verify every claim against actual test runs and query plans.
+I learned to include a visual check when deciding whether a feature is finished. All 627 backend tests, the notifications page tests, and all four browser tests had passed. When Claude Code reviewed the screenshots, it spotted the outdated subtitle “News about the crops you committed to” and fixed it. On my next project, I’ll read each changed screen from the user’s point of view before I sign off.
 
 ## 6. Supporting Documentation and Context Files
 
@@ -306,8 +326,8 @@ Optional, set in the shell when needed: `API_PROXY_TARGET` (where the dev server
 | Pipeline | `docker compose --profile pipeline run --rm pipeline python -m pytest` | Storage, validation, the DAG, and an end-to-end pipeline run |
 | Screenshots | `cd frontend && npm run screenshots` | Drives the real application and saves every screen to `screenshots/application/` |
 
-Final results on 2026-12-04 (UTC): **628 backend, 229 frontend, 4 browser and 40 pipeline
-tests passed**. The strategy, exact commands, defects found and what was not verified are in
+Final results: **628 backend, 229 frontend and 4 browser tests passed** on 2026-12-06 (UTC),
+and **40 pipeline tests** on 2026-12-04, the last time they were run. The strategy, exact commands, defects found and what was not verified are in
 [docs/testing.md](docs/testing.md).
 
 - The backend suite builds its own `<POSTGRES_DB>_test` database from the migrations and
