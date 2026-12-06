@@ -2,7 +2,7 @@
 
 What happened when working with AI on Farm2Local: where it helped, where it was wrong, and
 where the author steered it. Entries come from the Claude Code session transcript and the
-author's two Antigravity conversations; prompt numbers (1 to 44, A1 to A7, B1 to B13) refer
+author's two Antigravity conversations; prompt numbers (1 to 45, A1 to A7, B1 to B13) refer
 to the [prompt log](prompt-log.md). Entries are added as the work continues.
 
 ## Where AI produced useful results
