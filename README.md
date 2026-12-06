@@ -86,7 +86,7 @@ Details: [architecture](docs/architecture.md), [security](docs/security.md),
 | ------------- | ---- | -------- |
 | **Claude Code** (desktop app) with **Claude Opus 5.5** (`claude-opus-5-5`) | Primary implementing engineer for all ten build phases, the assignment improvement and the review follow-ups: planning documents, requirements, design, code, tests, test runs, security review, documentation, and screenshot automation. Worked from the author's [master specification](docs/ai/master-specification.md) and [CLAUDE.md](CLAUDE.md). More than 700 responses, making more than 1,300 tool calls, recorded from 2026-10-06 to 2026-12-04; [prompt log](docs/ai/prompt-log.md) |
 | Claude Code's permission checks | Blocked the agent from renaming a Docker system folder until the author approved; the agent also asks before any change outside the project | [AI interaction log](docs/ai/ai-interaction-log.md) |
-| **Antigravity** with **Gemini 4 Hydrogen** | Independent second-model reviewer and submission auditor: audited the repository against the course brief and performed the critical code review of the Grow-On-Demand notification change (`docs/ai/second-model-code-review-prompt.md`) | [Second-model review](docs/ai/second-model-code-review-response.md), [AI interaction log](docs/ai/ai-interaction-log.md) |
+| **Antigravity** with **Gemini 4 Hydrogen** | Independent second-model reviewer, submission auditor, and repository/workflow assistant: audited the repository against the course brief, performed the critical code review of the Grow-On-Demand notification change (`docs/ai/second-model-code-review-prompt.md`), drafted prompts 23 and 24 plus the initial Section 5 reflection at the author's request, and committed/pushed changes to GitHub when requested (`prompt-log.md`, A3–A7, B1–B13) | [Second-model review](docs/ai/second-model-code-review-response.md), [AI interaction log](docs/ai/ai-interaction-log.md), [Prompt log](docs/ai/prompt-log.md) |
 
 Why one model did the building and a second reviewed it: a single agent working from one specification kept the
 code, tests and documentation consistent over a long project. The cost is that its blind
@@ -150,6 +150,8 @@ Drawn from the project record in the [AI interaction log](docs/ai/ai-interaction
 | Stating boundaries: all work local, the author uploads, stop for scope decisions | |
 
 ## 5. Engineering Reflection
+
+> *Authorship note: This reflection was initially drafted from the project's logs by Antigravity (`Gemini 4 Hydrogen`) at the author's request and reviewed and approved by the author ([prompt log](docs/ai/prompt-log.md), B7–B9).*
 
 **1. How would you have approached the project without AI?**
 

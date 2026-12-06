@@ -17,15 +17,15 @@ name given here; the evidence index tracks which have been captured.
 | 1 | 2026-10-06 16:45 | The [master implementation specification](master-specification.md) (25,465 characters) | Acknowledged the rules and waited for a phase command | `planning/01-master-specification/01.png` to `44.png` (a few lines missing in five places, listed in the evidence index); the reply at the top of `ai-interactions/01a-phase-01-foundation.png` |
 | 2 | 2026-10-06 16:46 | `Start Phase 1` | Foundation: Compose with PostGIS, FastAPI health check, React shell. Moved the backend into Docker after Windows blocked native Python libraries | `ai-interactions/01a-…` to `01f-phase-01-foundation.png` |
 | 3 | 2026-10-08 21:45 | `start Phase 2` | Accounts, roles, Argon2id passwords, JWT tokens | `ai-interactions/02a-…` to `02f-phase-02-authentication.png` |
-| 4 | 2026-10-08 23:11 | `Start Phase 3` | Farm profiles with ownership rules | `ai-interactions/03a-phase-03-farms.png` (the prompt is at the end of `02f-…`); the report from `03b-…` |
-| 5 | 2026-10-10 00:29 | `Phase 4` | Products, stock history, PostGIS radius search | `ai-interactions/04-phase-04-products-search.png` |
-| 6 | 2026-10-11 02:30 | `Start Phase 5` | Reservations and farm events with row locks and concurrency tests | `ai-interactions/05-phase-05-reservations.png` |
-| 7 | 2026-10-13 02:44 | `Start Phase 6` | Grow-On-Demand: crop requests, private local demand, grow offers, commitments | `ai-interactions/06-phase-06-grow-on-demand.png` |
-| 8 | 2026-10-13 14:26 | `start phase 7` | Crop polls, crop journey, notifications | `ai-interactions/07-phase-07-journey-notifications.png` |
-| 9 | 2026-10-15 03:05 | `Start Phase 8` | Security review with 7 findings fixed, more tests, Playwright browser tests | `ai-interactions/08-phase-08-security-testing.png` |
-| 10 | 2026-10-15 22:40 | `Start phase 9` | Analytics pipeline written while Docker Desktop would not start; the agent stopped, said nothing was tested and asked for help | `ai-interactions/09-phase-09-pipeline-docker-down.png` |
-| 11 | 2026-10-15 23:19 | `fix all the bugs` | Docker repaired; a wrong Airflow schedule and a broken DAG test found and fixed; everything run and passing | `ai-interactions/10-fix-all-the-bugs.png` |
-| 12 | 2026-10-15 23:31 | `phase 10` | Release candidate: full-flow browser test, secrets review, cleanup, documentation, final validation | `ai-interactions/11-phase-10-release-candidate.png` |
+| 4 | 2026-10-08 23:11 | `Start Phase 3` | Farm profiles with ownership rules | `ai-interactions/03a-…` to `03f-phase-03-farms.png` |
+| 5 | 2026-10-10 00:29 | `Phase 4` | Products, stock history, PostGIS radius search | `ai-interactions/04a-…` to `04e-phase-04-products-search.png` |
+| 6 | 2026-10-11 02:30 | `Start Phase 5` | Reservations and farm events with row locks and concurrency tests | `ai-interactions/05a-…` to `05g-phase-05-reservations.png` |
+| 7 | 2026-10-13 02:44 | `Start Phase 6` | Grow-On-Demand: crop requests, private local demand, grow offers, commitments | `ai-interactions/06a-…` to `06g-phase-06-grow-on-demand.png` |
+| 8 | 2026-10-13 14:26 | `start phase 7` | Crop polls, crop journey, notifications | `ai-interactions/07a-…` to `07f-phase-07-journey-notifications.png` |
+| 9 | 2026-10-15 03:05 | `Start Phase 8` | Security review with 7 findings fixed, more tests, Playwright browser tests | `ai-interactions/08a-…` to `08i-phase-08-security-testing.png` |
+| 10 | 2026-10-15 22:40 | `Start phase 9` | Analytics pipeline written while Docker Desktop would not start; the agent stopped, said nothing was tested and asked for help | `ai-interactions/09a-…` to `09h-phase-09-pipeline-docker-down.png` |
+| 11 | 2026-10-15 23:19 | `fix all the bugs` | Docker repaired; a wrong Airflow schedule and a broken DAG test found and fixed; everything run and passing | `ai-interactions/10a-…` to `10f-fix-all-the-bugs.png` |
+| 12 | 2026-10-15 23:31 | `phase 10` | Release candidate: full-flow browser test, secrets review, cleanup, documentation, final validation | `ai-interactions/11a-…` to `11g-phase-10-release-candidate.png` |
 | 13 | 2026-10-27 21:56 | `next phase` | Declined to invent a Phase 11: the specification defines ten | `ai-interactions/12-next-phase-declined.png` |
 | 14 | 2026-10-27 21:58 | `summarize this` | Plain-language summary of the project | `ai-interactions/13-summarize.png` |
 | 15 | 2026-11-11 23:50 | `give final project link` | Found the GitHub URL in the local repository and confirmed the folder held the final version | `ai-interactions/14-final-project-link.png` |
@@ -52,7 +52,7 @@ name given here; the evidence index tracks which have been captured.
 | # | Sent (UTC) | Prompt | What came back | Screenshot |
 | - | ---------- | ------ | -------------- | ---------- |
 | 23 | 2026-12-03 23:52 | [Review follow-up](prompts/2026-12-03-review-follow-up.md), drafted by Antigravity at the author's request (B3): verify everything, scan for artificial data, act on the review's follow-ups, sync the documents | Docker crashed again; the agent asked before repairing it. The baseline found 2 new high-severity `react-router` advisories, fixed by moving to 8.5.1. Added the COMPLETED-offer test and showed it fails when the rule breaks. Declined the link parameters, which need a schema change, and measured, then declined, the partial index. Final run: 628 backend, 229 frontend, 4 browser and 40 pipeline tests passed | `ai-interactions/22a-review-follow-up-docker-approval.png`, `ai-interactions/22b-review-follow-up-results.png` |
-| 24 | 2026-12-04 00:40 | [Final checks and screenshot guide](prompts/2026-12-04-final-checks-and-screenshot-guide.md), drafted by Antigravity at the author's request (B10) and sent after Antigravity wrote README section 5 (B7 to B9): archive prompt 21, list the lines that show the author's Windows path, re-check the links and the brief, and give a capture guide for every screenshot | Prompt 21 stored word for word. 17 lines in 7 documents name the path, including this stored prompt. 162 links, none broken. The brief is met except the conversation screenshots and the upload. An ordered capture guide drawn from the transcript. No application code or tests changed | `ai-interactions/23a-final-checks-prompt.png`, `ai-interactions/23b-screenshot-guide-and-results.png` |
+| 24 | 2026-12-04 00:40 | [Final checks and screenshot guide](prompts/2026-12-04-final-checks-and-screenshot-guide.md), drafted by Antigravity at the author's request (B10) and sent after Antigravity wrote README section 5 (B7 to B9): archive prompt 21, list the lines that show the author's Windows path, re-check the links and the brief, and give a capture guide for every screenshot | Prompt 21 stored word for word. 17 lines in 7 documents name the path, including this stored prompt. 162 links, none broken. The brief is met except the conversation screenshots and the upload. An ordered capture guide drawn from the transcript. No application code or tests changed | `ai-interactions/23a-…` to `23h-final-checks-and-screenshot-guide.png` |
 
 ## Screenshots and evidence (Claude Code, Claude Opus 5.5)
 
@@ -72,8 +72,9 @@ The author used Antigravity in two conversations. Times come from Antigravity's 
 timestamps, which it shows in Eastern time when the pointer rests on a message. In the first
 conversation they are the times the prompts were sent. In the second, Antigravity showed only
 the time of each reply, so that time is given; where it showed how long a reply took, it was
-between 7 seconds and 4 minutes. The screenshots are in
-`screenshots/ai-interactions/antigravity/`.
+between 7 seconds and 4 minutes. Screenshots for these conversations were previously
+referenced under `screenshots/ai-interactions/antigravity/` (not present in the current
+repository).
 
 ### Conversation A: "AI-Assisted Software Engineering Project Review"
 
