@@ -151,17 +151,26 @@ Drawn from the project record in the [AI interaction log](docs/ai/ai-interaction
 
 ## 5. Engineering Reflection
 
-> **To be written by the author, in their own words.** This section is intentionally not
-> drafted by AI. The brief asks for four answers:
->
-> 1. How would you have approached the project without AI?
-> 2. What did AI help you accomplish more effectively?
-> 3. What did AI make more difficult, or potentially worse?
-> 4. What did you learn about engineering software with AI?
->
-> Useful material from this project: the [AI interaction log](docs/ai/ai-interaction-log.md)
-> (mistakes and corrections), the [implementation log](docs/implementation-log.md) and the
-> [prompt log](docs/ai/prompt-log.md).
+**1. How would you have approached the project without AI?**
+
+Without AI, I would have kept the scope much smaller to fit the time available. I would have focused on the core marketplace (farm profiles, product listings, location search, and basic pickup reservations) rather than building a full ten-phase system with concurrency-safe reservations, Grow-On-Demand matching, Playwright browser tests, and an Airflow/dbt/DuckDB analytics pipeline. I would have built one vertical slice at a time by hand, spent more time reading FastAPI, PostGIS, and Airflow 3 documentation upfront, and likely skipped extras like automated screenshot capture and supply-chain security audits.
+
+**2. What did AI help you accomplish more effectively?**
+
+Starting from a strict 25,465-character specification (`docs/ai/master-specification.md`) let me hold a large multi-layer codebase (React, FastAPI, PostgreSQL/PostGIS, Alembic migrations, and the data pipeline) consistent across ten phases. AI was especially effective at turning engineering rules into concrete safeguards: implementing row locks (`SELECT ... FOR UPDATE`) with two-connection concurrency tests, enforcing customer location privacy in the database with rounded `approximate_location` totals, running a security review that uncovered seven real issues in Phase 8 (plus a leaked signing key in startup errors during Phase 10), and checking dependency advisories carefully instead of blindly taking brand-new releases. Using a second model (Antigravity with Gemini 4 Hydrogen) for an independent code review also surfaced subtle follow-ups, like checking whether a `COMPLETED` offer should leave a customer uncovered and verifying how `GrowOffersPage` handles wider search radii, that the original builder missed.
+
+**3. What did AI make more difficult, or potentially worse?**
+
+AI writes plausible code and documentation much faster than it can be verified, which creates a constant risk of trusting something that looks complete. Several real issues had to be caught through strict verification:
+- In Phase 9, Claude wrote the entire analytics pipeline while Docker Desktop was down and nothing could execute; I had to reject an untested delivery (`"fix all the bugs"`) and force it to run and fix Airflow 3's `@daily` timetable semantics and a removed `DagBag` API.
+- One early concurrency test still passed even when its row lock was removed, proving nothing until fault injection was added.
+- Documentation repeatedly drifted from reality until audited against code and measurements, such as claiming the API returned `400`, listing a wrong daylight-saving date, leaving an outdated subtitle on `NotificationsPage` that only reviewing screenshots caught, counting transcript entries as "over 1,700 responses" when there were actually over 700, and claiming in `testing.md` that a query used a GiST index before `EXPLAIN ANALYZE` disproved it.
+
+Having strict boundaries (no Git operations by the coding agent, no edits outside the repository without approval such as renaming stale Docker socket folders, and stopping an early assignment prompt that mixed planning with repository changes) was necessary to stay in control.
+
+**4. What did you learn about engineering software with AI?**
+
+The biggest lesson is that AI does not replace software engineering discipline; it makes verification, specifications, and boundaries more important. Short, vague prompts (like `"next phase"` after the spec ended) produced ambiguity, whereas clear constraints, reversible migrations, fault-injection testing ("prove the test can fail"), and independent second-model code review kept quality high. AI accelerates implementation, but the human engineer still has to decide scope (such as choosing Option A over Option B for Grow-On-Demand notifications), demand evidence before accepting "done," and verify every claim against actual test runs and query plans.
 
 ## 6. Supporting Documentation and Context Files
 
@@ -171,7 +180,7 @@ Drawn from the project record in the [AI interaction log](docs/ai/ai-interaction
 | ---- | ---------- |
 | [docs/ai/master-specification.md](docs/ai/master-specification.md) | The author's specification, sent as the first prompt; it governed all ten build phases |
 | [CLAUDE.md](CLAUDE.md) | Standing instructions for AI coding agents in this repository, written during the assignment from the specification's rules |
-| [docs/ai/prompts/](docs/ai/prompts/) | The assignment's kickoff prompt: version 1 (interrupted) and version 2 |
+| [docs/ai/prompts/](docs/ai/prompts/) | Long prompts stored word for word: the assignment kickoff (version 1, interrupted, and version 2), another AI tool's audit as pasted, the review follow-up, and the final checks |
 | [docs/architecture.md](docs/architecture.md) | System architecture and technical decisions |
 | [docs/security.md](docs/security.md) | Security and privacy requirements, controls and review history |
 | [docs/ai/second-model-review-prompt.md](docs/ai/second-model-review-prompt.md), [docs/ai/second-model-code-review-prompt.md](docs/ai/second-model-code-review-prompt.md), [docs/ai/second-model-code-review-response.md](docs/ai/second-model-code-review-response.md) | Independent second-model review prompts and Antigravity (`Gemini 4 Hydrogen`) code review response |

@@ -37,7 +37,7 @@ interface.
 | A fixed stack: React, TypeScript, FastAPI, SQLAlchemy, PostgreSQL with PostGIS | Specification | No alternative frameworks |
 | Windows Smart App Control blocks native Python libraries on the host | Discovered in Phase 1 | Python code runs only in containers |
 | Built one phase at a time; the agent stops after each phase | Specification | Ten reviewable increments with written reports |
-| The agent never runs Git; the author manages the repository | Specification, assignment prompt | No AI commits; the author uploads with Antigravity |
+| The agent never runs Git; the author manages the repository | Specification, assignment prompt | Claude Code made no commits; the author had Antigravity make and push the assignment's commits ([prompt log](ai/prompt-log.md), B1, B2 and B6) |
 | Customers' locations never reach farmers | Specification | Rounded matching locations and totals-only demand |
 | Every schema change is an Alembic migration | Specification | No database rebuilds as an upgrade path |
 | More than one AI model and tool, with every prompt captured | Course brief | A second model reviews at chosen points; screenshots throughout |

@@ -169,19 +169,19 @@ the author can supply.
 | ----------------- | -------- | ------ |
 | A complete, functional application | The application; 628 backend, 229 frontend, 4 browser and 40 pipeline tests passing on 2026-12-04, with `alembic check`, pyflakes, pip-audit and `npm audit` clean ([testing](testing.md)) | Done |
 | Prompt, context, spec and loop engineering, model selection | [Master specification](ai/master-specification.md), [CLAUDE.md](../CLAUDE.md), phase prompts in the [prompt log](ai/prompt-log.md), README section 4 | Done |
-| More than one AI model and tool, with roles | Claude Code (`Claude Opus 5.5`) for building and Antigravity (`Gemini 4 Hydrogen`) for independent code review and submission audit ([review response](ai/second-model-code-review-response.md)); its follow-ups acted on or declined with reasons in the [implementation log](implementation-log.md#iteration-4-follow-ups-from-the-second-model-review) | Done (capture screenshot `21-second-model-code-review.png`) |
+| More than one AI model and tool, with roles | Claude Code (`Claude Opus 5.5`) for building and Antigravity (`Gemini 4 Hydrogen`) for independent code review and submission audit ([review response](ai/second-model-code-review-response.md)); its follow-ups acted on or declined with reasons in the [implementation log](implementation-log.md#iteration-4-follow-ups-from-the-second-model-review) | Done; Antigravity screenshots captured in `screenshots/ai-interactions/antigravity/` |
 | 1. Planning | [Project plan](project-plan.md) | Done |
 | 2. Requirements: functional, non-functional, personas, user stories | [Requirements](requirements.md) | Done |
 | 3. System and UI design, decisions | [Architecture](architecture.md), [UI design](ui-design.md), [database](database-design.md), [security](security.md) | Done |
 | 4. Implementation over iterations | [Implementation log](implementation-log.md); the ten phases in the [prompt log](ai/prompt-log.md) | Done |
 | 5. Testing strategy, tests, verification | [Testing](testing.md): strategy, results, defects, manual steps | Done |
 | 6. Documentation | README and `docs/` | Done |
-| Screenshots of all prompts | 23 prompt entries listed with file names in the [evidence index](../screenshots/README.md): 22 in Claude Code, 1 in Antigravity (two messages) | **Author:** capture them from the Claude Code app and Antigravity |
+| Screenshots of all prompts | 50 prompts listed with file names in the [evidence index](../screenshots/README.md): 30 in Claude Code and 20 in Antigravity. Captured: all 20 Antigravity prompts (23 images), prompt 1 and its reply (the specification in 44 images in `planning/01-master-specification/`, with a few lines missing in five places), prompts 2 and 3, and prompt 4 up to its report (13 images in `ai-interactions/`) | **Author:** capture the Phase 3 report (prompt 4), and prompts 5 to 21 and 23 to 31, from the Claude Code app |
 | Iterations, useful results, AI mistakes, corrections | [AI interaction log](ai/ai-interaction-log.md), [implementation log](implementation-log.md) | Done; author may add their own |
 | `/screenshots` folder, organized and named | `planning/`, `ai-interactions/`, `application/` (20 real screens), `development/` | Done for the application; **Author** for the conversations |
 | README: Project Overview, Architecture Summary | README sections 1 and 2 | Done |
 | README: AI Models and Tools Used | README section 3 (Claude Code + Antigravity / Gemini 4 Hydrogen) | Done |
 | README: AI Engineering Analysis | README section 4, drawn from the logs | Done; **Author:** review and edit |
-| README: Engineering Reflection | README section 5, questions only | **Author:** write it |
+| README: Engineering Reflection | README section 5, drafted by Antigravity at the author's request and approved by the author (B7 to B9 in the [prompt log](ai/prompt-log.md)); the brief asks for the author's own reflection | **Author:** decide whether to rewrite it in your own words or say in the README how it was written |
 | README: Supporting Documentation and Context Files | README section 6; `architecture.md`, `security.md`, `CLAUDE.md` and the others present | Done |
 | Public GitHub repository | github.com/Lakshna15/agriculture | **Author:** upload, then check it opens while signed out |

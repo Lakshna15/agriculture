@@ -1,6 +1,7 @@
 # Second-model review follow-up prompt
 
-Sent at 2026-12-03 23:52:05 UTC to Claude Code, after the Antigravity code review. Reproduced
+Sent at 2026-12-03 23:52:05 UTC to Claude Code, after the Antigravity code review. Antigravity
+drafted it at the author's request (B3 in the [prompt log](../prompt-log.md)). Reproduced
 exactly as sent.
 
 ---

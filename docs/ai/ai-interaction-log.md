@@ -1,8 +1,9 @@
 # AI Interaction Log
 
 What happened when working with AI on Farm2Local: where it helped, where it was wrong, and
-where the author steered it. Entries come from the Claude Code session transcript; prompt
-numbers refer to the [prompt log](prompt-log.md). Entries are added as the work continues.
+where the author steered it. Entries come from the Claude Code session transcript and the
+author's two Antigravity conversations; prompt numbers (1 to 31, A1 to A7, B1 to B13) refer
+to the [prompt log](prompt-log.md). Entries are added as the work continues.
 
 ## Where AI produced useful results
 
@@ -24,6 +25,7 @@ numbers refer to the [prompt log](prompt-log.md). Entries are added as the work 
 | 2026-12-03 (prompt 23) | Wrote the COMPLETED-offer test the review asked for, then counted `COMPLETED` as active on purpose: the new test, and only it, failed | Confirmed the test guards the exact rule it is about |
 | 2026-12-04 (prompt 23) | Before adding the review's partial index, the agent measured it on 200,000 generated requests in a rolled-back transaction: 4.7 ms without, 3.5 ms with. An existing partial unique index already covers open requests | Turned the suggestion into a decision backed by numbers: not added, no migration |
 | 2026-12-04 (prompt 23) | Declined the review's link parameters after finding that notifications store no crop or radius. The only alternatives were parsing the message text or a schema change | Kept a "polish" item from becoming a fragile change or an unrequested migration |
+| 2026-12-04 (B11) | Asked to have Claude Code produce the conversation screenshots, Antigravity declined: generated pictures would be fabricated evidence | The screenshots stayed real captures |
 
 ## Where AI made mistakes, failed or misled
 
@@ -49,7 +51,8 @@ numbers refer to the [prompt log](prompt-log.md). Entries are added as the work 
 | 2026-11-12 (prompt 19) | Changing the notifications page, the agent left its subtitle saying "News about the crops you committed to", which became false | Looking at the captured screenshots, not the tests | Subtitle rewritten; screenshots retaken |
 | 2026-11-12 (prompt 19) | A manual test step in the testing document said a customer would get a second notice; under the agent's own rule AC-5 they would not | Rereading the step against the requirements | Corrected |
 | 2026-11-12 (prompt 19) | The testing document stated, without measuring, that the recipient query uses the GiST index on the request location. It does not: each request's radius differs, so distance is checked as a filter | The query plan measured on 2026-12-04 (prompt 23) | Corrected, with the measurement |
-| 2026-12-03 (prompt 21) | Another AI tool, not named in the conversation, audited and edited the old copy in `C:\Projects\farm2local`. It reported deliverables as missing that already existed in `C:\Users\laksh\agriculture`, and created template documents with 19 unfilled `[Fill in …]` placeholders | Claude Code checked both folders when the author pasted the exchange | Nothing was copied across; submission stays in `C:\Users\laksh\agriculture` |
+| 2026-11-29 (A1–A2) | Antigravity audited and edited the old copy in `C:\Projects\farm2local`. It reported deliverables as missing that already existed in `C:\Users\laksh\agriculture`, and created template documents with 19 unfilled `[Fill in …]` placeholders | Claude Code checked both folders when the author pasted the exchange on 2026-12-03 (prompt 21), which did not name the tool | Nothing was copied across; submission stays in `C:\Users\laksh\agriculture` |
+| 2026-12-04 (B6) | Antigravity dated commit `f677d83` 2026-12-03 19:16:41 Eastern, before it was made: at 19:19 it had reported the files still uncommitted, and the author's request to commit came after that | Comparing the commit date with Antigravity's own timestamps while capturing the screenshots | Recorded here; the history on GitHub is unchanged |
 | 2026-12-03 (prompt 22) | The Antigravity review suggested a partial index on open crop requests without noting that the partial unique index `uq_crop_requests_open_customer_crop` already restricts the search to open requests | Measuring both plans (prompt 23) | Index not added; gain about 1 ms |
 | 2026-12-04 (prompt 23) | The first benchmark data gave every request for the tested crop a 5-mile radius and lost rows to the uniqueness rule, so the query found nobody | Reading the output before drawing conclusions | Data regenerated; run repeated |
 | 2026-11-12 (prompts 18–19) | The audit and README counted transcript entries as "responses": "1,749 responses", later "over 1,700". Entries include every tool call and reasoning step. The transcript then held about 550 responses | Recounting the transcript on 2026-12-04 (prompt 23) before updating the figure | Both reworded to say what was counted |
@@ -77,7 +80,11 @@ numbers refer to the [prompt log](prompt-log.md). Entries are added as the work 
 | 2026-11-12 (prompt 19) | Chose Option A, notifying requesters, from the two improvements in the [assignment audit](../assignment-audit.md). The second-model review of the options had not been run yet |
 | 2026-11-12 | Approved repairing Docker again, when asked, instead of the agent proceeding on its own |
 | 2026-12-03 (prompt 21) | Asked for every trace of Claude to be removed from the project files, README and commit metadata. The agent declined for the documentation, since it records which tools built the project. It noted that the source code has no such mention, and that commit messages are the author's |
+| 2026-11-29 (A2) | Asked Antigravity to remove every trace of Claude from the old copy's files, README and commit metadata; it did so in that folder only |
 | 2026-12-03 (prompt 22) | Ran the independent code review in a second tool, Antigravity with Gemini 4 Hydrogen, and brought its follow-ups back to Claude Code |
-| 2026-12-03 (prompt 23) | Set the rules for the final pass: baseline before edits, no artificial data, test databases only, stop before touching anything outside the folder, README section 5 left to the author. Approved the Docker repair when asked |
+| 2026-12-03 (B1–B2) | Asked Antigravity to commit the uncommitted work and to "backdate the commits so it seems appropriate with whenever i worked on it". Antigravity made four commits on 2026-12-03, set their author and committer dates from file modification times (three on 2026-11-11, one on 2026-12-03 at 18:15 Eastern), and pushed them when asked. The dates on GitHub for `95de2c3`, `28371a8`, `efffecb` and `3313942` are those set dates |
+| 2026-12-03 (B3, prompt 23) | Had Antigravity draft the review follow-up prompt, then sent it to Claude Code. It set the rules for the final pass: baseline before edits, no artificial data, test databases only, stop before touching anything outside the folder, README section 5 left to the author. Approved the Docker repair when asked |
+| 2026-12-04 (B7–B9) | Asked Antigravity to write the Engineering Reflection. It drafted README section 5 from the project's logs; the author asked for the em dashes to be removed, approved the result, and Antigravity wrote it into the README. Earlier (A4) Antigravity had said the section was for the author to write in their own words, and the prompt 23 it drafted said the same |
+| 2026-12-04 (B10, prompt 24) | Had Antigravity draft the final-checks prompt, then sent it to Claude Code |
 
 *The author's own account of decisions not visible in the transcript belongs here too.*
